@@ -1,0 +1,788 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VLA FRONTIER V4 · 失序边境</title><style>
+.frontier-nav{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}
+.frontier-nav .arena-entry{border-color:#729c76;color:#c7efca;background:#243b31}
+.sheet.bot-sheet{width:min(1210px,100%);border-color:#667f70;background:#152421}
+.bot-arena{--bot-line:#3a5146;--bot-surface:#192e27;--bot-muted:#aebfb4;color:#e0eee3}
+.bot-sheet .bot-arena h2{font-size:clamp(21px,3.6vw,31px);line-height:1.22}
+.bot-arena h2:focus{outline:none}
+.bot-arena h3{margin:0;font-size:16px}
+.bot-arena .bot-intro{margin:8px 0 16px;color:var(--bot-muted)}
+.bot-courses,.bot-match-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bot-courses{margin-bottom:14px}
+.bot-arena button:not(.primary){background:#22372e;border-color:#4a6655}
+.bot-arena button:not(.primary):hover:enabled{background:#314b3d}
+.bot-arena button[aria-pressed="true"]{background:#315440;border-color:#a4d5ab;color:#e4fbe7}
+.bot-arena button:focus-visible,.bot-arena select:focus-visible,.bot-arena summary:focus-visible{outline:2px solid #a6efaa;outline-offset:2px}
+.bot-workspace{display:grid;grid-template-columns:minmax(205px,245px) minmax(0,1fr);align-items:start;gap:15px}
+.bot-bench,.bot-play{min-width:0;background:var(--bot-surface);border:1px solid var(--bot-line);border-radius:11px;padding:14px}
+.bot-parts{display:grid;gap:8px;margin:10px 0 12px}
+.bot-part{display:grid;gap:3px;font-size:12px}
+.bot-part span{color:#c2d8c9;font-weight:700}
+.bot-part small{color:var(--bot-muted);font-size:11px}
+.bot-arena select{width:100%;background:#10241e;color:#e9f5ea;border:1px solid #536f5d;border-radius:6px;padding:7px 8px;font:inherit}
+.bot-arena select:disabled{opacity:.65}
+.bot-estimate{padding-top:9px;border-top:1px solid var(--bot-line);font-variant-numeric:tabular-nums}
+.bot-play .bot-brief{margin:0 0 10px}
+.bot-lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.bot-lane{overflow:hidden;border:1px solid var(--bot-line);border-radius:8px;background:#12231e}
+.bot-lane-title,.bot-lane-readout{padding:7px 9px;font-variant-numeric:tabular-nums}
+.bot-lane-title{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
+.bot-lane-title strong{color:var(--lane)}
+.bot-lane-title span,.bot-lane-readout{font-size:12px}
+.bot-lane-readout{color:#c8d9cc}
+.bot-match-controls{margin-top:12px}
+.bot-match-controls .primary{border-radius:7px}
+.bot-speed{display:flex;align-items:center;gap:5px;color:var(--bot-muted);font-size:12px}
+.bot-speed select{width:auto}
+#bot-clock{margin-left:auto;color:#cce2d1;font-variant-numeric:tabular-nums}
+.bot-record{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--bot-line);margin-top:12px;padding-top:10px}
+.bot-arena [hidden]{display:none}
+.bot-verdict{padding:14px 0 6px;color:#c8f0ce}
+.bot-table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums;font-size:13px}
+.bot-table th,.bot-table td{text-align:right;padding:6px;border-bottom:1px solid var(--bot-line)}
+.bot-table th:first-child{text-align:left;width:40%}
+.bot-table thead{color:#b5c7b9}
+.bot-table th[scope="row"]{font-weight:500}
+.bot-rounds,.bot-rules{margin-top:10px;color:var(--bot-muted)}
+.bot-rules summary,.bot-rounds summary{cursor:pointer}
+.bot-rules ul{padding-left:20px}
+@media(max-width:850px){
+  .bot-workspace{grid-template-columns:1fr}
+  .bot-parts{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .sheet.bot-sheet{max-height:94vh}
+}
+@media(max-width:570px){
+  .frontier-nav{gap:4px}
+  .frontier-nav button{font-size:12px;padding:5px 7px}
+  .bot-lanes{grid-template-columns:1fr}
+  .bot-bench,.bot-play{padding:10px}
+  .bot-play{display:flex;flex-direction:column}
+  .bot-match-controls{order:-1;margin:0 0 10px}
+  #bot-clock{margin-left:0}
+}
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#10191e;--panel:#18262d;--line:#35464a;--ink:#e7eee7;--muted:#a4b2ae;--gold:#f5c477;--mint:#8be1b4}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}button{font:inherit;color:inherit;background:#263b40;border:1px solid #48605c;border-radius:7px;padding:9px 13px;cursor:pointer}button:hover{background:#36504f}button:disabled{opacity:.42;cursor:not-allowed}.primary{background:#a4deb2;color:#152d22;font-weight:700;border:0}.gold{color:var(--gold)}.muted{color:var(--muted)}header{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);gap:12px}.brand{font-size:22px;font-weight:900;letter-spacing:3px}.brand small{font-size:12px;letter-spacing:2px;color:var(--gold);display:block}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;padding:12px;max-width:1700px;margin:auto}.world{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#172b2b;min-height:440px}canvas{width:100%;height:auto;display:block;touch-action:none;outline:none}#hud{pointer-events:none;position:absolute;top:15px;left:15px;min-width:178px;background:#102020d9;border:1px solid #59766b;padding:10px 13px;border-radius:8px}.meter{height:8px;border-radius:10px;overflow:hidden;background:#30403f;margin:5px 0}.meter span{display:block;height:100%;transition:width .1s}.hp{background:#e28770}.energy{background:#74d9be}#prompt{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);max-width:95%;text-align:center;background:#122422e8;border:1px solid #a5cbb1;border-radius:8px;padding:8px 16px;pointer-events:none;white-space:nowrap}#bossHud{position:absolute;top:15px;left:50%;transform:translateX(-50%);width:44%;background:#231b23e8;border:1px solid #a96d79;border-radius:8px;padding:8px;text-align:center;pointer-events:none}#toast{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);padding:8px 16px;background:#152823e9;border:1px solid #98c99e;border-radius:7px;pointer-events:none;white-space:nowrap}.side{display:flex;flex-direction:column;gap:10px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px}.label{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800}.panel h2{margin:3px 0 10px;font-size:18px}.resource{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #30403f}.gear{display:grid;grid-template-columns:1fr 1fr;gap:7px}.gear div{background:#101e24;border:1px solid #3c4d4b;border-radius:6px;padding:8px;font-size:12px}.gear strong{display:block;color:var(--mint)}#log{font-size:12px;color:var(--muted);min-height:50px;max-height:100px;overflow:hidden}.controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.controls button{flex:1;min-width:70px}.modal{position:fixed;inset:0;background:#081318d9;display:none;align-items:center;justify-content:center;z-index:5;padding:18px}.modal.open{display:flex}.sheet{width:min(850px,100%);max-height:90vh;overflow:auto;background:#17262c;border:1px solid #779b86;border-radius:14px;padding:22px;box-shadow:0 20px 90px #0008}.sheet h2{margin:0 0 8px;font-size:23px}.sheet p{color:var(--muted)}.sheet .close{float:right}.recipe{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:13px 0}.recipe small{display:block;color:var(--muted)}textarea{width:100%;min-height:250px;background:#0b151b;color:#d4f7d3;border:1px solid #49665c;border-radius:8px;padding:12px;font:13px/1.6 ui-monospace,monospace;tab-size:4}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0c1b20;padding:8px;border-radius:5px;font-size:12px}.pass{color:#9ce3a9}.fail{color:#ffac99}.tips{font-size:12px;margin:0 12px 14px;color:var(--muted)}@media(max-width:900px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.world{min-height:0}header{padding:0 12px}.brand{font-size:16px}#prompt{font-size:11px;bottom:6px}.sheet{padding:15px}#hud{font-size:11px;min-width:110px;left:7px;top:7px}#bossHud{top:7px;font-size:11px}}@media(max-width:550px){.side{grid-template-columns:1fr}.brand small{display:none}}
+
+#labcanvas{width:100%;height:auto;border:1px solid #44636a;border-radius:9px;background:#0b191f;margin:12px 0 3px}.labheader{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.labpill{border:1px solid #52736e;padding:4px 9px;border-radius:20px;color:#aee4c5;font-size:12px}.labgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}.labstages{margin:8px 0}.labslider{display:block;padding:8px 10px;background:#101e25;border:1px solid #344b52;border-radius:7px}.labslider span{display:flex;justify-content:space-between;gap:8px;font-size:12px}.labslider b{color:#f6cb83;font-variant-numeric:tabular-nums}.labslider input{width:100%;accent-color:#a7deb9;margin-top:8px}.labchoices{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.selected{border-color:#a5e4bb!important;background:#31524a!important;color:#d8ffe0!important}.labsettings p{margin:7px 0;font-size:13px}.labmetrics{margin-top:12px;padding:12px;border:1px solid #3b545a;border-radius:8px;background:#102026}.labverdict{font-weight:700;margin-bottom:10px}.labstatgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin-bottom:8px}.labstatgrid div{padding:8px;border-radius:6px;background:#1b3037;display:flex;flex-direction:column;gap:3px}.labstatgrid small{color:#a6b8ba;font-size:11px}.labstatgrid strong{font-size:19px;color:#e7f6ea}.coremini{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:9px 0}.coremini span{background:#13242a;border:1px solid #354a50;padding:6px 2px;border-radius:5px;text-align:center;font-size:11px}.coremini .done{color:#9befb9;border-color:#659a78}@media(max-width:550px){.labgrid{grid-template-columns:1fr}.labstages{grid-template-columns:1fr 1fr}}</style></head><body><header><div class="brand">VLA FRONTIER<small>失序边境 · V4 / 机器人建造</small></div><div class="frontier-nav"><button class="arena-entry" onclick="openBotArena()">机器人竞技场</button><button onclick="fieldAtlas()">研究航图</button> <button onclick="help()">行动手册</button> <button onclick="resetGame()">重开</button></div></header><main class="layout"><section><div class="world"><canvas id="world" width="1050" height="680" tabindex="0" aria-label="探索地图"></canvas><div id="hud"></div><div id="bossHud" hidden></div><div id="prompt">WASD 移动 · E 交互 · Space 攻击</div><div id="toast" hidden></div></div><div class="controls"><button onclick="interact()">E · 采集 / 交互</button><button onclick="attack()">SPACE · 攻击</button><button onclick="dash()">SHIFT · 闪避</button><button onclick="heal()">Q · 修复</button><button onclick="openCraft()">B · 装备工坊</button></div></section><aside class="side"><div class="panel"><div class="label">FIELD OBJECTIVE</div><h2 id="goal">探索失序边境</h2><div id="quest" class="muted"></div><div id="cores" class="coremini"></div><button style="width:100%" onclick="fieldAtlas()">导航至研究站</button></div><div class="panel"><div class="label">INVENTORY</div><h2>资源背包</h2><div id="inventory"></div></div><div class="panel"><div class="label">LOADOUT</div><h2>装备模块</h2><div id="gear" class="gear"></div><button style="width:100%;margin-top:10px" onclick="openCraft()">打开工坊</button></div><div class="panel"><div class="label">EXPLORER LOG</div><div id="log"></div><div id="connection" class="muted" style="font-size:11px;margin-top:9px"></div></div></aside></main><p class="tips">WASD / 方向键移动 · 点击地图行走 · E 采集或进入遗迹 · Space 攻击附近目标 · Shift 闪避 · Q 修复 · B 工坊 · Esc 返回。战斗与采集不需要 Python。</p><div class="modal" id="modal"><div class="sheet" id="sheet"></div></div><script>
+const levels=[
+{id:'euler',symbol:'↗',title:'时空引擎',tech:'Euler Solver',time:'120 min',story:'Action Expert 已输出速度场，但 FR3 的动作生成器无法沿时间轴推进。修复积分器，让机器人从噪声走向有效动作。',mission:'实现通用显式 Euler 积分器，支持标量、NumPy、PyTorch，正反向时间与零时间区间；num_steps 必须为正整数，否则 ValueError；不得修改 x0。禁止现成 ODE solver。',starter:'def euler_solve(f, x0, t_start, t_end, num_steps):\n    # TODO: 由你独立实现\n    raise NotImplementedError\n',hints:['先在纸上标出起始时间、终止时间和每次求值的位置。','检查反向时步长符号；区分更新前后的 x 和 t。','每轮使用当前状态和当前时间求导，之后才推进时间。'],qs:[['从 t=1 到 t=0，分 4 步，带符号的步长是多少？',['0.25','-0.25','-4','1'],1,'时间方向由终点减起点决定。'],['dx/dt=x，x(0)=1，用两步显式 Euler 到 t=1，结果？',['2','2.25','2.5','e'],1,'每一步都在当前状态计算速度。'],['步数翻倍，真机插入成功率一定提高吗？',['一定','一定降低','不一定：模型与控制误差仍在','只由显存决定'],2,'积分误差与速度场误差、控制误差不是一回事。']]},
+{id:'attention',symbol:'⌘',title:'多头感知阵列',tech:'Multi-Head Attention',time:'240 min',story:'视觉与动作 Token 无法交换信息。重建多头注意力模块，让机器人重新理解目标与环境。',mission:'输入 q:[B,L,D]，k/v:[B,S,D]，均已完成线性投影；将其拆分成 heads，计算 scaled dot-product attention 后合并，输出 [B,L,D]。mask 为可广播至 [B,H,L,S] 的布尔 Tensor，True 表示允许；完全遮挡行输出零。禁止 MultiheadAttention 和 scaled_dot_product_attention。保留梯度。',starter:'import torch\n\ndef attention(q, k, v, num_heads, mask=None):\n    # TODO: split heads, attention, merge\n    raise NotImplementedError\n',hints:['区分 L 与 S，先写每一个中间变量的 shape。','缩放因子取决于单个 head 的维度；softmax 应沿 key 序列。','检查全遮挡行，不要让 softmax 产生的 NaN 传播至梯度。'],qs:[['D=1024，16 heads，每个 head 的维度？',['16','64','128','1024'],1,'隐藏维度拆为 16 个等宽子空间。'],['Q=[2,16,64]，K=[2,80,64]（单头），QKᵀ 的 shape？',['[2,80,16]','[2,16,64]','[2,16,80]','[2,64,64]'],2,'每个 query 与每个 key 计算一个相似度。'],['Cross Attention 的 softmax 应沿哪个轴？',['Batch','Query 长度','Key 长度','Head 数'],2,'一个 query 对所有可见 key 的权重归一化。']]},
+{id:'lora',symbol:'∆',title:'低秩改装工坊',tech:'LoRA Linear',time:'120 min',story:'显存告急。你需要冻结基础权重，通过低秩增量恢复策略微调能力。',mission:'实现 torch.nn.Module 类 LoRALinear(in_features,out_features,rank,alpha)，无 bias。暴露 weight:[out,in]（冻结）、A:[rank,in]、B:[out,rank]（可训练）。初始化 B=0，A 非零；forward 支持任意前导维度，merged_weight() 返回合并后的权重。禁止 PEFT。',starter:'import torch\nfrom torch import nn\n\nclass LoRALinear(nn.Module):\n    def __init__(self, in_features, out_features, rank, alpha):\n        super().__init__()\n        # TODO\n        raise NotImplementedError\n\n    def forward(self, x):\n        raise NotImplementedError\n\n    def merged_weight(self):\n        raise NotImplementedError\n',hints:['写出 W、A、B 的 shape，确保低秩增量与 W 一样大。','线性层使用的权重布局是 [out,in]；检查最后一个输入维度。','合并和未合并的计算应数值等价；基础权重被冻结而不是切断输入梯度。'],qs:[['输入 1024、输出 512、rank=8，无 bias，LoRA 可训练参数量？',['8192','4096','12288','524288'],2,'两个低秩矩阵分别贡献 8192 和 4096。'],['A:[r,in]，B:[out,r]，权重增量应使用？',['AB','BA','A+B','AᵀB'],1,'结果需要与 W:[out,in] 具有相同形状。'],['若 A 非零、B=0，初始化时策略输出如何？',['随机变化','与基础模型相同','总是 0','无法反传'],1,'初始权重增量为零。']]},
+{id:'grad',symbol:'⤴',title:'梯度反应堆',tech:'PyTorch Autograd',time:'120 min',story:'训练 Loss 在下降，但上游视觉模块没有收到梯度。调查冻结与断图机制，恢复正确的学习信号。',mission:'实现 probe(up,mid,down,x,mode)，返回标量 loss（例如输出平方均值），不自行 backward。顺序为 up → mid → down。mode=freeze: 冻结 mid 参数但不切断输入梯度；detach: 对 mid 输出 detach；no_grad: 在 no_grad 中执行 mid；normal: 正常。除 freeze 不改变参数 requires_grad。',starter:'import torch\n\ndef probe(up, mid, down, x, mode):\n    # TODO: four distinct gradient modes\n    raise NotImplementedError\n',hints:['区分参数是否参与优化，以及计算图是否连接。','freeze 并不意味着中间模块的输入梯度会消失。','no_grad 的作用域只能覆盖指定中间模块；下游仍要正常构图。'],qs:[['冻结中间层 weight 后，上游可训练层还能获得梯度吗？',['不能','能，若计算图仍连接','仅推理时能','取决于学习率'],1,'冻结参数本身不会自动断开输入路径。'],['对中间输出调用 detach 后，哪个方向的梯度被切断？',['仅下游','上游经过该输出的路径','所有参数永远','仅 bias'],1,'detach 返回不连接原计算图的张量。'],['在整个 forward 使用 no_grad，且输出没有其他可微路径，loss.backward()？',['正常训练','自动恢复梯度','通常报错：loss 不需要梯度','仅更新最后一层'],2,'没有可用于反传的计算图。']]}
+];
+const $=id=>document.getElementById(id), cv=$('world'), ctx=cv.getContext('2d'), token='%%LOCAL_TOKEN%%', online=location.protocol==='http:'&&location.hostname==='127.0.0.1'&&!token.startsWith('%%');
+const R=[{id:'ore',name:'时序晶矿',color:'#77d9d3',icon:'◆'},{id:'fiber',name:'感知纤维',color:'#d0b8ff',icon:'✳'},{id:'alloy',name:'低秩合金',color:'#eac389',icon:'⬡'},{id:'cell',name:'梯度电芯',color:'#a6e288',icon:'ϟ'}];
+const zones=[{x:410,y:340,name:'时序荒原',color:'#214a4b',id:'euler',r:'ore'},{x:1650,y:340,name:'回声森林',color:'#30433d',id:'attention',r:'fiber'},{x:390,y:1130,name:'合金峡谷',color:'#554333',id:'lora',r:'alloy'},{x:1650,y:1130,name:'断链沼泽',color:'#36474b',id:'grad',r:'cell'}];
+const gearDefs=[{id:'blade',name:'时序脉冲刃',res:'ore',cost:5,lab:'euler',desc:'基础伤害 +10；校准后攻击速度提升'},{id:'lens',name:'多头扫描镜',res:'fiber',cost:5,lab:'attention',desc:'攻击距离 +35；校准后可击破 Boss 盾'},{id:'armor',name:'低秩护甲',res:'alloy',cost:5,lab:'lora',desc:'承伤降低 35%；校准后进一步减伤'},{id:'battery',name:'梯度增幅器',res:'cell',cost:5,lab:'grad',desc:'能量恢复加速；校准后闪避耗能降低'}];
+const fresh=()=>({pos:{x:1030,y:735},bag:{ore:0,fiber:0,alloy:0,cell:0},gear:{},pass:{},code:{},hints:{},loot:{},kills:0,beaten:false,elite:false,hp:100,energy:100,med:2,logs:['信号恢复。找到四座遗迹，收集资源并制造装备。'],saved:Date.now()});let S;try{S=JSON.parse(localStorage.getItem('vla-frontier-v3')||localStorage.getItem('vla-frontier-v2'))||fresh()}catch{S=fresh()}; S={...fresh(),...S};let p=S.pos,keys={},target=null,cam={x:0,y:0},time=0,last=0,atk=0,dashTimer=0,invuln=0,fx=[],running=false,opened=null,toastTimer=0,autosave=0,activeBoss=null;
+const W=2060,H=1470,base={x:1030,y:735},arena={x:1030,y:175};let nodes=[],enemies=[];
+let seed=211;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}for(const z of zones){for(let i=0;i<10;i++){let a=i*2.399,rr=110+rand()*155;nodes.push({id:z.id+i,x:z.x+Math.cos(a)*rr,y:z.y+Math.sin(a)*rr,r:z.r,phase:rand()*6})}for(let i=0;i<3;i++){let a=1+i*2.09;enemies.push({id:z.id+'d'+i,x:z.x+Math.cos(a)*210,y:z.y+Math.sin(a)*185,homeX:z.x+Math.cos(a)*210,homeY:z.y+Math.sin(a)*185,hp:30,max:30,cd:0,res:z.r,dead:0})}}
+let props=[];for(let i=0;i<320;i++){let x=40+rand()*(W-80),y=40+rand()*(H-80);if(Math.hypot(x-base.x,y-base.y)<140||Math.hypot(x-arena.x,y-arena.y)<190||zones.some(z=>Math.hypot(x-z.x,y-z.y)<70))continue;props.push({x,y,s:8+rand()*20,k:rand()})}
+function save(){S.saved=Date.now();try{localStorage.setItem('vla-frontier-v3',JSON.stringify(S))}catch{}}function log(s){S.logs.unshift(s);S.logs=S.logs.slice(0,6);update();save();toast(s)}function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2600)}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}function count(o){return Object.values(o).filter(Boolean).length}function resource(id){return R.find(r=>r.id===id)}function update(){const n=count(S.gear),c=simCount();$('goal').textContent=S.elite?'边境守护者':S.beaten?'解锁精英挑战':n<2?'打造你的第一套装备':'挑战失控守卫';$('quest').textContent=S.elite?'精英核心已回收！继续探索、重战或重开。':S.beaten?`普通守卫已击败。回收六枚算法核心 (${c}/6)，制造四件装备，挑战精英守卫。`:`自由探索四个区域与两座前线设施。装备 ${n}/4 · 算法核心 ${c}/6。至少两件装备可挑战北部普通守卫。`; $('inventory').innerHTML=R.map(r=>`<div class="resource"><span style="color:${r.color}">${r.icon} ${r.name}</span><b>${S.bag[r.id]}</b></div>`).join('')+`<div class="resource"><span>✚ 修复包</span><b>${S.med}</b></div>`;$('gear').innerHTML=gearDefs.map(g=>`<div><strong>${S.gear[g.id]?(S.pass[g.lab]?'★ 深度校准':S.sim[g.lab]?'✦ 核心已激活':'✓ 已装备'):'◇ 未制造'}</strong>${g.name}</div>`).join('');$('log').innerHTML=S.logs.slice(0,4).map(x=>`<div>› ${esc(x)}</div>`).join('');$('cores').innerHTML=Object.entries(labMeta).map(([id,m])=>`<span class="${S.sim[id]?'done':''}">${S.sim[id]?'✦':'◇'} ${m.name.slice(0,4)}</span>`).join('');$('connection').textContent=online?'● 本地 Python 评测已连接':'○ 离线探索模式 · 代码校准需 uv 服务'}
+function modal(html){stopBotArena();target=null;keys={};$('sheet').innerHTML='<button class="close" onclick="closeModal()">✕ 关闭</button>'+html;$('modal').classList.add('open')}function closeModal(){stopBotArena();$('modal').classList.remove('open');opened=null;keys={};cv.focus();save()}function paused(){return $('modal').classList.contains('open')}
+function help(){modal(`<div class="label">EXPLORER MANUAL</div><h2>你的任务，不是刷题</h2><p>在四个生物群系中探索、采矿、清理巡逻机器人。每种资源对应一种装备。装备可以先用资源制造，六座研究站通过操作仿真、完成两级任务回收核心；四座还可选做真实 Python 深度校准。</p><p>在机器人竞技场自由组合 Backbone、Action Expert、传感器、推理硬件和控制器，在三轮信标赛中和场地对手比试。</p><p>普通守卫是实时动作战斗：观察红色预警，闪避冲击，抓住暴露窗口攻击。精英守卫需要六枚算法核心。每项核心需完成两级仿真任务，不是选择题。</p><p>点击地图或 WASD 移动。E 交互，Space 攻击，Shift 闪避，Q 消耗修复包。B 随时查看工坊。基地可免费恢复生命与能量。采集点约 75 秒后再生，敌人约 45 秒复活。</p><p>失败不会丢失装备与代码，只会返回基地。进度存于浏览器本地，预览版与本地服务的存档彼此独立。</p><button class="primary" onclick="closeModal()">进入边境</button>`)}
+function openCraft(){if(activeBoss){toast('战斗中不能打开工坊');return}modal(`<div class="label">FABRICATION</div><h2>装备工坊</h2><p>收集资源即可制造装备。在研究站回收核心激活装备能力；可选 Python 深度校准进一步强化。</p>`+gearDefs.map(g=>`<div class="recipe"><div><b>${g.name} ${S.gear[g.id]?'✓':''}</b><small>${g.desc}</small><small>${resource(g.res).name} ${S.bag[g.res]}/${g.cost} · ${operational(g.lab)?'能力已激活':'未激活'}</small></div><button ${S.gear[g.id]||S.bag[g.res]<g.cost?'disabled':''} onclick="craft('${g.id}')">${S.gear[g.id]?'已装备':'制造'}</button></div>`).join('')+`<div class="recipe"><div><b>紧急修复包</b><small>2 时序晶矿 + 1 梯度电芯 · 恢复 45 HP</small></div><button ${S.bag.ore<2||S.bag.cell<1?'disabled':''} onclick="craftMed()">合成</button></div>`)}function craft(id){let g=gearDefs.find(x=>x.id===id);if(!g||S.gear[id]||S.bag[g.res]<g.cost)return;S.bag[g.res]-=g.cost;S.gear[id]=true;log('装备制造成功：'+g.name);openCraft()}function craftMed(){if(S.bag.ore<2||S.bag.cell<1)return;S.bag.ore-=2;S.bag.cell--;S.med++;log('获得修复包');openCraft()}
+function openLab(id){if(activeBoss)return;let l=levels.find(x=>x.id===id);opened=id;modal(`<div class="label">RUIN // ${l.tech}</div><h2>${l.title} ${S.pass[id]?'✦ 已校准':''}</h2><p>${esc(l.story)}</p><p>${esc(l.mission)}</p><textarea id="editor" spellcheck="false">${esc(S.code[id]??l.starter)}</textarea><div class="controls"><button class="primary" id="run" ${online?'':'disabled'} onclick="runLab('${id}')">启动真实校准</button><button onclick="hint('${id}')">提示 (${S.hints[id]||0}/3)</button></div><div id="hintbox">${S.hints[id]?esc(l.hints[S.hints[id]-1]):''}</div><pre id="result">${online?'等待运行。通过后对应装备获得永久强化。':'离线探索模式。解压完整包并执行 uv run python arena.py。'}</pre>`);$('editor').oninput=e=>{S.code[id]=e.target.value;save()};$('editor').onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();e.target.setRangeText('    ',e.target.selectionStart,e.target.selectionEnd,'end');e.target.dispatchEvent(new Event('input'))}}}function hint(id){let l=levels.find(x=>x.id===id);S.hints[id]=Math.min(3,(S.hints[id]||0)+1);save();$('hintbox').textContent=l.hints[S.hints[id]-1]}
+async function runLab(id){if(running||!online||opened!==id)return;running=true;const code=$('editor').value;$('run').disabled=true;$('result').textContent='PyTorch 评测进行中…';try{const res=await fetch('/test',{method:'POST',headers:{'Content-Type':'application/json','X-Arena-Token':token},body:JSON.stringify({level:id,code})});if(!res.ok)throw Error('HTTP '+res.status);let r=await res.json();if(r.tests?.length&&r.tests.every(t=>t.ok)){S.pass[id]=true;log('遗迹校准成功：'+levels.find(l=>l.id===id).tech+(S.hints[id]?'（使用提示）':'（未使用提示）'))}if(opened===id&&$('result'))$('result').textContent=r.error||r.tests.map(t=>(t.ok?'PASS ':'FAIL ')+t.name+(t.detail?'\n'+t.detail:'')).join('\n')}catch(e){if(opened===id&&$('result'))$('result').textContent=String(e)}finally{running=false;if(opened===id&&$('run'))$('run').disabled=false}}
+function near(){let arr=[{...base,kind:'base',name:'基地',d:dist(p,base)},{...arena,kind:'boss',name:'北部守卫竞技场',d:dist(p,arena)},...zones.map(z=>({...z,kind:'lab',d:dist(p,z)})),...nodes.filter(n=>!S.loot[n.id]||Date.now()-S.loot[n.id]>75000).map(n=>({...n,kind:'node',name:resource(n.r).name,d:dist(p,n)}))];return arr.sort((a,b)=>a.d-b.d)[0]}
+function interact(){if(paused()||activeBoss)return;let n=near();if(n.d>85){toast('靠近发光矿点、遗迹或基地再交互');return}if(n.kind==='node'){S.bag[n.r]+=2;S.loot[n.id]=Date.now();fx.push({x:n.x,y:n.y,life:.6,text:'+2'});log('采集 '+resource(n.r).name+' ×2')}else if(n.kind==='lab'||n.kind==='sim')openSim(n.id);else if(n.kind==='robot')openBotArena();else if(n.kind==='base'){S.hp=100;S.energy=100;log('基地补给完成')}else openBoss()}
+function openBoss(){let n=count(S.gear),c=simCount();modal(`<div class="label">BOSS ARENA</div><h2>失控守卫 · OMEGA</h2><p>普通型：至少两件装备。精英型：四件装备 + 六枚算法核心 + 普通型通关。</p><p>红色范围是即将到来的攻击。Shift 闪避；普通攻击仅在接近敌人时命中。精英型会生成护盾，回声猎场核心可让扫描镜破盾。</p><div class="recipe"><b>普通守卫 ${S.beaten?'✓':''}</b><button ${n<2?'disabled':''} onclick="startBoss(false)">进入战斗</button></div><div class="recipe"><b>精英守卫 ${S.elite?'✓':''}</b><button ${n<4||c<6||!S.beaten?'disabled':''} onclick="startBoss(true)">挑战精英</button></div>`)}
+function startBoss(elite){if(count(S.gear)<2||elite&&(!S.beaten||count(S.gear)<4||simCount()<6))return;closeModal();p.x=arena.x;p.y=arena.y+155;S.hp=100;S.energy=100;activeBoss={x:arena.x,y:arena.y-5,hp:elite?360:155,max:elite?360:155,elite,t:1.7,phase:'idle',tx:0,ty:0,shield:elite?2:0,round:0};log(elite?'精英守卫已启动':'普通守卫已启动')}
+function attack(){if(paused()||atk>0||S.energy<7)return;atk=S.gear.blade&&operational('euler')?.26:.48;S.energy-=7;let range=82+(S.gear.lens?(S.pass.attention?45:35):0),damage=10+(S.gear.blade?10:0)+(S.gear.blade&&operational('euler')?7:0)+(S.sim.flow?4:0)+(S.gear.blade&&S.pass.euler?3:0);fx.push({x:p.x,y:p.y,life:.28,r:range});if(activeBoss&&dist(p,activeBoss)<range+24){let b=activeBoss;if(b.shield>0){if(S.gear.lens&&operational('attention')){b.shield--;fx.push({x:b.x,y:b.y-40,life:.6,text:'破盾'})}}else{let d=b.phase==='recover'?damage*1.45:damage*.65;b.hp-=d;fx.push({x:b.x,y:b.y-40,life:.6,text:'−'+Math.round(d)});if(b.hp<=0){if(b.elite)S.elite=true;else S.beaten=true;activeBoss=null;S.med+=2;log('守卫击败！获得 2 个修复包。')}}return}if(activeBoss)return;let es=enemies.filter(e=>e.hp>0&&dist(p,e)<range+10).sort((a,b)=>dist(p,a)-dist(p,b));if(es.length){let e=es[0];e.hp-=damage;fx.push({x:e.x,y:e.y-25,life:.5,text:'−'+damage});if(e.hp<=0){e.dead=time+45;S.kills++;S.bag[e.res]++;log('巡逻机清除，获得 '+resource(e.res).name)}}}
+function dash(){if(paused()||dashTimer>0)return;let cost=S.gear.battery&&(operational('grad'))?(S.pass.grad?11:14):25;if(S.energy<cost)return;S.energy-=cost;dashTimer=.25;invuln=.48;let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(!dx&&!dy){let t=target||activeBoss||{x:p.x+1,y:p.y};dx=t.x-p.x;dy=t.y-p.y;if(activeBoss&&!target){dx=-dx;dy=-dy}}let m=Math.hypot(dx,dy)||1;p.x+=dx/m*95;p.y+=dy/m*95;fx.push({x:p.x,y:p.y,life:.35,r:30});target=null}
+function heal(){if(paused()||S.med<1||S.hp>=100)return;S.med--;S.hp=Math.min(100,S.hp+45);log('修复 +45 HP')}
+function hurt(n){if(invuln>0)return;let mul=S.gear.armor?(S.pass.lora?.40:operational('lora')?.46:.65):1;S.hp=Math.max(0,S.hp-n*mul);invuln=.45;if(S.hp<=0){activeBoss=null;p.x=base.x;p.y=base.y;target=null;S.hp=100;S.energy=100;log('机体失效，基地紧急回收。装备与资源保留。')}}
+function tick(dt){time+=dt;atk=Math.max(0,atk-dt);dashTimer=Math.max(0,dashTimer-dt);invuln=Math.max(0,invuln-dt);S.energy=Math.min(100,S.energy+dt*(S.sim.async?5:0)+dt*(S.gear.battery?(operational('grad')?25:18):12));let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(dx||dy)target=null;else if(target){dx=target.x-p.x;dy=target.y-p.y;if(Math.hypot(dx,dy)<8){target=null;dx=dy=0}}let m=Math.hypot(dx,dy);if(m){p.x+=dx/m*(S.sim.async?235:205)*dt;p.y+=dy/m*(S.sim.async?235:205)*dt}p.x=Math.max(25,Math.min(W-25,p.x));p.y=Math.max(25,Math.min(H-25,p.y));if(keys[' '])attack();if(activeBoss){let b=activeBoss;p.x=Math.max(arena.x-210,Math.min(arena.x+210,p.x));p.y=Math.max(30,Math.min(arena.y+245,p.y));b.t-=dt;if(b.phase==='idle'){let d=dist(p,b);if(d>55){b.x+=(p.x-b.x)/d*55*dt;b.y+=(p.y-b.y)/d*55*dt}if(b.t<=0){b.phase='warn';b.t=b.elite?.78:1.05;b.tx=p.x;b.ty=p.y;b.round++;b.radius=b.round%3===0?125:83}}else if(b.phase==='warn'&&b.t<=0){if(dist(p,{x:b.tx,y:b.ty})<b.radius)hurt(b.elite?38:28);fx.push({x:b.tx,y:b.ty,life:.35,r:b.radius,enemy:true});b.phase='recover';b.t=b.elite?1.05:1.65;if(b.elite&&b.round%4===0)b.shield=2}else if(b.phase==='recover'&&b.t<=0){b.phase='idle';b.t=b.elite?.65:1.1}}else for(let e of enemies){if(e.hp<=0){if(time>e.dead){e.hp=e.max;e.x=e.homeX;e.y=e.homeY}continue}e.cd-=dt;let d=dist(p,e);if(d<165&&d>25){e.x+=(p.x-e.x)/d*65*dt;e.y+=(p.y-e.y)/d*65*dt}if(d<33&&e.cd<=0){hurt(9);e.cd=1.15}if(d>210){let h=dist(e,{x:e.homeX,y:e.homeY});if(h>3){e.x+=(e.homeX-e.x)/h*35*dt;e.y+=(e.homeY-e.y)/h*35*dt}}}fx=fx.filter(f=>(f.life-=dt)>0);if((autosave+=dt)>2){autosave=0;save()}}
+function circle(x,y,r,fill,stroke,lw=1){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}function text(t,x,y,c='#e1ebdf',size=14,align='center'){ctx.fillStyle=c;ctx.font=`${size}px system-ui,sans-serif`;ctx.textAlign=align;ctx.fillText(t,x,y)}function rect(x,y,w,h,fill,stroke){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);if(stroke){ctx.strokeStyle=stroke;ctx.strokeRect(x,y,w,h)}}function diamond(x,y,r,c){ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r*.7,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r*.7,y);ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#d9eee5';ctx.stroke()}
+function draw(){cam.x=Math.max(0,Math.min(W-cv.width,p.x-cv.width/2));cam.y=Math.max(0,Math.min(H-cv.height,p.y-cv.height/2));ctx.fillStyle='#243b37';ctx.fillRect(0,0,cv.width,cv.height);ctx.save();ctx.translate(-cam.x,-cam.y);for(let z of zones){let grad=ctx.createRadialGradient(z.x,z.y,90,z.x,z.y,500);grad.addColorStop(0,z.color);grad.addColorStop(1,'#243b3700');ctx.fillStyle=grad;ctx.fillRect(z.x-500,z.y-500,1000,1000)}ctx.strokeStyle='#a2bfab12';ctx.lineWidth=1;for(let x=0;x<W;x+=55){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=55){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}for(let z of [...zones,arena]){ctx.beginPath();ctx.moveTo(base.x,base.y);ctx.lineTo(z.x,z.y);ctx.strokeStyle='#a4b39a30';ctx.lineWidth=34;ctx.stroke();ctx.setLineDash([9,13]);ctx.lineWidth=1;ctx.strokeStyle='#d8d5aa65';ctx.stroke();ctx.setLineDash([])}for(let o of props){if(o.x<cam.x-40||o.x>cam.x+cv.width+40||o.y<cam.y-40||o.y>cam.y+cv.height+40)continue;circle(o.x+4,o.y+6,o.s*.8,'#0a171b3d');if(o.k>.52){circle(o.x,o.y,o.s*.7,'#18322c');circle(o.x-4,o.y-3,o.s*.53,'#345548');circle(o.x+4,o.y-7,o.s*.42,'#4a6850')}else{ctx.beginPath();ctx.moveTo(o.x-o.s,o.y+o.s*.3);ctx.lineTo(o.x-o.s*.35,o.y-o.s*.5);ctx.lineTo(o.x+o.s*.7,o.y-o.s*.4);ctx.lineTo(o.x+o.s,o.y+o.s*.5);ctx.closePath();ctx.fillStyle='#53645d';ctx.fill();ctx.strokeStyle='#89998a44';ctx.stroke()}}for(let z of zones){text(z.name,z.x,z.y-120,'#d7dcc7',20);circle(z.x,z.y,67,'#142d2f','#b4c5ae',2);circle(z.x,z.y,53,'#243b40','#7faba3');ctx.save();ctx.translate(z.x,z.y);ctx.rotate(Math.PI/4);rect(-30,-30,60,60,'#1c3038',operational(z.id)?'#b0ffc7':'#82a5b2');ctx.restore();text(operational(z.id)?'✦':'◈',z.x,z.y+12,operational(z.id)?'#a3ffb6':'#a8e8ef',32);text(levels.find(l=>l.id===z.id).tech,z.x,z.y+88,'#d3e0d7',13)}for(let n of nodes){if(S.loot[n.id]&&Date.now()-S.loot[n.id]<75000)continue;let r=resource(n.r);circle(n.x,n.y+7,21,'#0b191b75');circle(n.x,n.y,19+Math.sin(time*2+n.phase)*3,r.color+'24');diamond(n.x,n.y-4+Math.sin(time*2+n.phase)*2,13,r.color);if(dist(p,n)<85)text('E +2',n.x,n.y-24,r.color,12)}circle(base.x,base.y,95,'#142d2b','#8bb69a',2);circle(base.x,base.y,74,'#2e4c40','#9ad2a8');rect(base.x-45,base.y-35,90,70,'#182b2e','#c1d3b7');rect(base.x-33,base.y-25,66,18,'#739a85');text('✚',base.x,base.y+20,'#a8ecc0',28);text('前哨基地 · 免费补给',base.x,base.y+108,'#c7e4c4',16);circle(arena.x,arena.y,174,'#392d32','#b28b80',3);circle(arena.x,arena.y,150,null,'#b28b8066',2);text('OMEGA 竞技场',arena.x,arena.y-182,'#efbda6',20);if(!activeBoss){circle(arena.x,arena.y,43,'#392930','#e08c86',3);text('Ω',arena.x,arena.y+12,'#ffc4a8',32);text(S.beaten?'守卫已击败 · 可重战':'失控守卫',arena.x,arena.y+66,'#e0aba4',14)}for(let e of enemies){if(e.hp<=0)continue;circle(e.x,e.y+8,16,'#0b1a20aa');circle(e.x,e.y,14,'#6c5759','#cf968b',2);rect(e.x-9,e.y-4,18,7,'#fa927f');rect(e.x-16,e.y-23,32,4,'#19272a');rect(e.x-16,e.y-23,32*e.hp/e.max,4,'#d48d81')}if(activeBoss){let b=activeBoss;if(b.phase==='warn'){circle(b.tx,b.ty,b.radius,'#fa655b3b','#ff9b89',3);circle(b.tx,b.ty,b.radius*Math.max(.1,b.t/(b.elite?.78:1.05)),null,'#ffb3a4',2)}circle(b.x,b.y+15,46,'#0d1119aa');circle(b.x,b.y,38,b.phase==='recover'?'#726551':'#514354','#edab9f',3);rect(b.x-30,b.y-12,60,16,'#f28f78');text('Ω',b.x,b.y+25,'#ffe4d4',20);if(b.shield)circle(b.x,b.y,49,'#85beff24','#9acaff',4);text(b.shield?'护盾 '+b.shield:b.phase==='recover'?'暴露！':b.phase==='warn'?'攻击预警':'锁定目标',b.x,b.y-57,'#ffd3ac',14)}if(target)circle(target.x,target.y,9,null,'#e2edc0',2);for(let f of fx){if(f.text)text(f.text,f.x,f.y-(.6-f.life)*24,'#fff0ad',17);else circle(f.x,f.y,f.r*(1-f.life*.5),f.enemy?'#ee775e36':'#bcebc329',f.enemy?'#ee775e':'#bcebc3',2)}circle(p.x,p.y+9,18,'#06181577');circle(p.x,p.y,16,invuln>0?'#def9d1':'#b1d9b7','#edf8d8',2);rect(p.x-10,p.y-6,20,7,'#1f4a43');rect(p.x-2,p.y-4,4,3,'#b9ffe7');if(S.gear.blade){ctx.strokeStyle='#aaf6d6';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(p.x+14,p.y+9);ctx.lineTo(p.x+27,p.y-13);ctx.stroke()}ctx.restore();let mw=158,mh=112,mx=cv.width-mw-12,my=cv.height-mh-12;rect(mx,my,mw,mh,'#0a1b22e6','#739286');for(let z of zones){circle(mx+z.x/W*mw,my+z.y/H*mh,5,resource(z.r).color);text(z.name.slice(0,2),mx+z.x/W*mw,my+z.y/H*mh-8,'#dce9d7',9)}circle(mx+base.x/W*mw,my+base.y/H*mh,5,'#a5e9b7');circle(mx+arena.x/W*mw,my+arena.y/H*mh,5,'#ef987c');circle(mx+p.x/W*mw,my+p.y/H*mh,3.5,'#fff','#182b2e');$('hud').innerHTML=`<b>探索者 · ${S.elite?'守护者':S.beaten?'猎手':'新兵'}</b><div>HP ${Math.ceil(S.hp)} / 100</div><div class="meter"><span class="hp" style="width:${S.hp}%"></span></div><div>能量 ${Math.floor(S.energy)} / 100</div><div class="meter"><span class="energy" style="width:${S.energy}%"></span></div>`;let n=near();$('prompt').textContent=activeBoss?'观察预警 · SHIFT 闪避 · SPACE 攻击':n.d<85?'E · '+(n.kind==='node'?'采集 ':'')+n.name:'探索地图 · 资源 / 研究站 / 北部 Boss';$('bossHud').hidden=!activeBoss;if(activeBoss){let b=activeBoss;$('bossHud').innerHTML=`<b>${b.elite?'精英':'普通'} OMEGA · ${Math.max(0,Math.ceil(b.hp))}/${b.max}</b><div class="meter"><span class="hp" style="width:${Math.max(0,b.hp/b.max*100)}%"></span></div>`}}
+function frame(t){let dt=Math.min(.045,(t-last)/1000||0);last=t;if(!paused())tick(dt);draw();requestAnimationFrame(frame)}window.addEventListener('keydown',e=>{if(paused()){if(e.key==='Escape')closeModal();return}if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();let k=e.key.toLowerCase();if(k==='escape'){closeModal();return}if(paused())return;keys[k]=true;if(e.repeat)return;if(k==='e')interact();if(k==='shift')dash();if(k==='q')heal();if(k==='b')openCraft();if(k===' ')attack()});window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});window.addEventListener('blur',()=>{keys={};target=null});cv.addEventListener('pointerdown',e=>{if(paused())return;let b=cv.getBoundingClientRect();target={x:cam.x+(e.clientX-b.left)*cv.width/b.width,y:cam.y+(e.clientY-b.top)*cv.height/b.height};cv.focus()});function resetGame(){if(confirm('清空本地存档并重开？')){localStorage.removeItem('vla-frontier-v3');localStorage.removeItem('vla-frontier-v2');location.reload()}}// V3: Six operational laboratories. All scores are derived from the simulated systems.
+const labMeta={
+ euler:{name:'时序航道',en:'EULER / NAVIGATION',icon:'↗',desc:'驾驶积分飞船穿过涡流，在有限算力下到达信标。',reward:'脉冲刃：伤害与攻击速度'},
+ attention:{name:'回声猎场',en:'ATTENTION / TARGET ACQUISITION',icon:'⌘',desc:'调校两个注意力头，锁定被干扰信号掩护的敌机。',reward:'扫描镜：破除护盾'},
+ lora:{name:'低秩装甲厂',en:'LORA / ADAPTATION',icon:'∆',desc:'在参数预算内组装低秩更新，修复机器人动作。',reward:'护甲：额外减伤'},
+ grad:{name:'梯度电网',en:'AUTOGRAD / POWER GRID',icon:'⤴',desc:'控制中间层的冻结与断图，按维修合同传递梯度。',reward:'增幅器：闪避节能'},
+ flow:{name:'噪声裂隙',en:'FLOW MATCHING / TRAJECTORY',icon:'◉',desc:'将一组噪声动作生成完整轨迹，避开障碍并进入目标区。',reward:'相位弹：额外攻击伤害'},
+ async:{name:'前线控制塔',en:'ASYNC / REALTIME CONTROL',icon:'▤',desc:'调节动作队列与推理频率，让机器人不停顿地穿越敌区。',reward:'实时核心：移动与能量恢复'}
+};
+const extraStations=[{id:'flow',name:'噪声裂隙',x:730,y:735},{id:'async',name:'前线控制塔',x:1330,y:735}];
+S.sim=S.sim||{};S.labProgress=S.labProgress||{};S.best=S.best||{};
+const operational=id=>!!(S.sim[id]||S.pass[id]);
+const simCount=()=>Object.values(S.sim).filter(Boolean).length;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const softmax=x=>{let m=Math.max(...x),v=x.map(t=>Math.exp(t-m)),s=v.reduce((a,b)=>a+b,0);return v.map(t=>t/s)};
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const fmt=(x,n=2)=>Number(x).toFixed(n);
+const stageNames=['侦察任务','极限任务'];
+let lab=null,labAnimation=0;
+function initialConfig(id){return {euler:{n:4,dir:1},attention:{a:0,b:0,c:0,d:0,temp:1},lora:{g:[0,0,0,0]},grad:{mode:'normal'},flow:{n:2,dir:1,cond:0},async:{chunk:4,trigger:0,steps:8}}[id]}
+function vfield(x,y,t,s){return [1.1+0.15*Math.sin(y*2+t), (s?1.5:1.1)*Math.cos(x*1.65)-.4*y+.35*Math.sin(t*4)]}
+function integrateNav(n,dir,s){let x=.15,y=.25,t=dir===1?0:1,h=dir/n,points=[[x,y]];for(let i=0;i<n;i++){let v=vfield(x,y,t,s);x+=h*v[0];y+=h*v[1];t+=h;points.push([x,y])}return points}
+function eulerEval(c,s){let reference=integrateNav(4096,s?-1:1,s),target=reference.at(-1),path=integrateNav(c.n,c.dir,s),end=path.at(-1),err=Math.hypot(end[0]-target[0],end[1]-target[1]),budget=s?19:16,tol=s?.10:.115;return {path,reference,target,err,budget,tol,ok:err<=tol&&c.n<=budget,metrics:[['信标偏差',fmt(err,3),`≤ ${tol}`],['速度场求值',c.n,`≤ ${budget}`]],message:err>tol?'航迹偏离信标，检查时间方向与离散误差。':c.n>budget?'计算燃料耗尽：准确并不意味着能实时执行。':'信标已捕获，导航器稳定。'}}
+const echoScenarios=[[[1,.95],[1,-.8],[-.8,1],[.25,.3],[-.6,-.7]],[[.82,.9],[.92,-.6],[-.6,.98],[.1,.2],[-.7,-.5]]];
+function attentionEval(c,s){let keys=echoScenarios[s],q1=[c.a,c.b],q2=[c.c,c.d],scale=Math.sqrt(2)*c.temp,w1=softmax(keys.map(k=>dot(q1,k)/scale)),w2=softmax(keys.map(k=>dot(q2,k)/scale)),fused=w1.map((w,i)=>(w+w2[i])/2),score=fused[0],div=Math.hypot(c.a-c.c,c.b-c.d),cost=Math.hypot(c.a,c.b)+Math.hypot(c.c,c.d),peak=Math.max(...fused.slice(1)),min=s?.53:.51;return {keys,w1,w2,fused,score,div,cost,ok:score>=min&&score-peak>=.22&&div>=.55&&cost<=7,metrics:[['真实目标融合权重',fmt(score),`≥ ${min}`],['与诱饵差值',fmt(score-peak),'≥ 0.22'],['头差异 / 查询预算',`${fmt(div)} / ${fmt(cost)}`,'差异 ≥ 0.55 · 预算 ≤ 7']],message:score<min?'干扰机仍占用注意力。调整 query，让目标的两个特征都得到响应。':div<.55?'两个头过于相似；本任务要求多视角冗余。':cost>7?'查询幅度超出能量预算。':score-peak<.22?'诱饵与目标区分度不足。':'两个传感器头完成交叉锁定。'}}
+const U=[[.5,.5,.5,.5],[.5,-.5,.5,-.5],[.5,.5,-.5,-.5],[.5,-.5,-.5,.5]];
+const V=[[.5,.5,.5,.5],[.5,.5,-.5,-.5],[.5,-.5,.5,-.5],[.5,-.5,-.5,.5]];
+function outerUpdate(g){return Array.from({length:4},(_,i)=>Array.from({length:4},(_,j)=>g.reduce((a,x,k)=>a+x*U[k][i]*V[k][j],0)))}
+function loraEval(c,s){let targetG=s?[.25,2.5,.3,2]:[3,.25,2,.3],M=outerUpdate(c.g),T=outerUpdate(targetG),rank=c.g.filter(x=>Math.abs(x)>1e-8).length,params=rank*8,err=Math.sqrt(M.flat().reduce((a,x,i)=>a+(x-T.flat()[i])**2,0)/16),tol=.20;return {M,T,rank,params,err,targetG,ok:params<=16&&err<=tol,metrics:[['动作映射 RMSE',fmt(err,3),'≤ 0.20'],['更新秩 / 参数',`${rank} / ${params}`,'≤ 2 / 16']],message:params>16?'超过低秩改装预算：每启用一个独立模式都消耗 8 个参数。':err>tol?'动作仍有偏差，对比目标矩阵和当前更新，寻找最重要的两个模式。':'改装成功：保留冻结底座，用低秩增量逼近目标。'}}
+function gradEval(c,s){let u=1.2,m=1.5,d=.8,x=2,y=u*m*d*x,loss=.5*(y-1)**2,delta=y-1;let cut=['detach','no_grad'].includes(c.mode),grads=[cut?0:delta*d*m*x,c.mode==='normal'?delta*d*u*x:0,delta*m*u*x];let ok=s?cut:(!cut&&c.mode==='freeze');return {grads,loss,cut,ok,metrics:[['上游梯度',fmt(grads[0]),s?'= 0':'≠ 0'],['中间权重梯度',fmt(grads[1]),'= 0'],['下游梯度',fmt(grads[2]),'≠ 0']],message:ok?'电网路由满足合同。参数是否可训练与图是否连通是两个不同属性。':'供电合同不满足：观察真实链式求导路径。'}}
+function noisePoints(s){return Array.from({length:8},(_,i)=>[.13+.74*((Math.sin((i+1)*9.73+s*2.5)*10000)%1+1)%1,.15+.65*((Math.cos((i+3)*7.81+s)*10000)%1+1)%1])}
+function desired(s,cond){return Array.from({length:8},(_,i)=>{let u=i/7;return [.08+.84*u,.5+(cond===0?-.30:cond===1?.30:0)*Math.sin(Math.PI*u)]})}
+function flowEval(c,s){let noise=noisePoints(s),dest=desired(s,c.cond),target=desired(s,s?1:0),steps=c.n,dir=c.dir,h=dir/steps,t=dir<0?1:0,points=noise.map(p=>p.slice()),frames=[points.map(p=>p.slice())];for(let k=0;k<steps;k++){points=points.map((p,i)=>p.map((v,j)=>v+h*(noise[i][j]-dest[i][j]+(j===1?.48:-.30)*(2*t-1)*Math.sin(Math.PI*i/7))));t+=h;frames.push(points.map(p=>p.slice()))}let err=Math.sqrt(points.reduce((a,p,i)=>a+(p[0]-target[i][0])**2+(p[1]-target[i][1])**2,0)/8),collision=points.slice(1,-1).some(p=>Math.hypot((p[0]-.5)/.17,(p[1]-.5)/.17)<1),budget=s?10:8;return {frames,points,target,noise,err,collision,budget,ok:err<=.065&&!collision&&steps<=budget,metrics:[['动作轨迹 RMSE',fmt(err,3),'≤ 0.065'],['障碍碰撞',collision?'发生':'无','无'],['Expert 调用',steps,`≤ ${budget}`]],message:collision?'轨迹撞上障碍，重新选择任务条件。':err>.065?'动作尚未收敛，检查噪声端时间方向与条件。':steps>budget?'轨迹虽准确，但超出推理预算。':'生成轨迹已通过，回收相位核心。'}}
+function asyncEval(c,s){const N=180,dt=1000/30,latency=(s?43:22)+c.steps*(s?12:11),delay=Math.ceil(latency/dt),trigger=c.trigger,chunk=c.chunk;let queue=[],pending=null,empty=0,ages=[],hist=[],calls=0,x=0,target=0,err=0,discard=0;function request(i){pending={start:i,done:i+delay,actions:Array.from({length:chunk},(_,k)=>({born:i,at:i+delay+k,v:1+.45*Math.sin((i+delay+k)*.15)}))};calls++}for(let i=0;i<N;i++){if(pending&&i>=pending.done){let incoming=pending.actions.filter(a=>a.at>=i);discard+=queue.filter(a=>a.at>=i).length;queue=incoming;pending=null}while(queue.length&&queue[0].at<i){queue.shift();discard++}if(!pending&&queue.length<=trigger)request(i);let a=queue[0]?.at===i?queue.shift():null;let desiredV=1+.45*Math.sin(i*.15);target+=desiredV/30;if(a){ages.push(i-a.born);x+=a.v/30}else if(i>=delay)empty++;err+=Math.abs(x-target);hist.push({i,q:queue.length,empty:!a&&i>=delay,pending:!!pending,x,target})}let meanAge=ages.length?ages.reduce((a,b)=>a+b,0)/ages.length*dt:999,rmse=Math.abs(x-target),limit=s?210:180,quality=c.steps>=4,ok=empty<=3&&meanAge<=limit&&calls<=65&&quality&&rmse<=.28;return {hist,latency,delay,empty,meanAge,calls,discard,rmse,quality,ok,metrics:[['队列断供帧（预热后）',empty,'≤ 3'],['平均动作年龄 ms',fmt(meanAge,0),`≤ ${limit}`],['推理请求数',calls,'≤ 65'],['动作质量 / 终点误差',`${quality?'达标':'不足'} / ${fmt(rmse,3)}`,'步数 ≥ 4 · 误差 ≤ 0.28']],message:!quality?'积分步数不足，动作质量不达标。':empty>3?'动作队列耗尽：在旧 chunk 执行完之前提交下一次请求。':meanAge>limit?'动作太旧：降低推理延迟或缩短 chunk。':calls>65?'频繁重规划超出计算预算。':rmse>.28?'控制目标未跟上，检查预热延迟和断供。':'控制链路稳定，机器人到达前线。'}}
+const evaluateLab=(id,c,s)=>({euler:eulerEval,attention:attentionEval,lora:loraEval,grad:gradEval,flow:flowEval,async:asyncEval}[id](c,s));
+function rangeControl(key,title,min,max,step,value){return `<label class="labslider"><span>${title} <b id="value-${key}">${value}</b></span><input type="range" min="${min}" max="${max}" step="${step}" value="${value}" oninput="setLab('${key}',+this.value)"></label>`}
+function choice(key,opts,val){return `<div class="labchoices">${opts.map(([v,t])=>`<button class="${v===val?'selected':''}" data-key="${key}" data-val="${v}" onclick="chooseLab('${key}',${typeof v==='string'?`'${v}'`:v})">${t}</button>`).join('')}</div>`}
+function controlsLab(id,c,s){switch(id){case 'euler':return `<p>航向：${s?'从 t=1 返回 t=0':'从 t=0 航行至 t=1'}。控制积分步数，找到精度和燃料的平衡。</p>${choice('dir',[[1,'正向 0 → 1'],[-1,'反向 1 → 0']],c.dir)}${rangeControl('n','积分步数 / 燃料',1,32,1,c.n)}`;case 'attention':return `<p>目标具有两种正向特征，诱饵只模仿一种。两个 query 都必须在能量预算内，注意力为 softmax(QKᵀ / √2 / 温度)。</p><div class="labgrid">${rangeControl('a','Head 1 · 特征 A',-3,3,.25,c.a)}${rangeControl('b','Head 1 · 特征 B',-3,3,.25,c.b)}${rangeControl('c','Head 2 · 特征 A',-3,3,.25,c.c)}${rangeControl('d','Head 2 · 特征 B',-3,3,.25,c.d)}</div>${rangeControl('temp','扫描温度',.5,2,.25,c.temp)}`;case 'lora':return `<p>底座 W 不变，ΔW = Σ gᵢ uᵢvᵢᵀ，四个正交候选模式。每个非零模式对应一对 LoRA 列/行，消耗 8 个参数；预算只允许两个模式。目标与更新矩阵可直接对比。</p><div class="labgrid">${c.g.map((v,i)=>rangeControl('g'+i,`模式 ${i+1} · 增益`,-3,3,.25,v)).join('')}</div>`;case 'grad':return `<p>维修合同：${s?'隔离上游与中间模块，只训练下游（两种断图方式均可）。':'冻结中间权重，但上游与下游都必须收到梯度。'}</p>${choice('mode',[['normal','正常'],['freeze','冻结权重'],['detach','输出 detach'],['no_grad','中间 no_grad']],c.mode)}<p class="muted">固定标量模型：up=1.2，mid=1.5，down=0.8，x=2；loss=0.5(y−1)²。图中展示真实链式导数；0 表示无梯度路径，并非一定是存储了零张量。</p>`;case 'flow':return `<p>指令：${s?'从障碍下方绕行':'从障碍上方绕行'}。8 个二维动作 token 初始为固定噪声，速度场使用玩具条件向量场；时间约定噪声 t=1，数据 t=0。</p>${choice('cond',[[0,'上绕条件'],[1,'下绕条件'],[2,'直达条件']],c.cond)}${choice('dir',[[1,'0 → 1'],[-1,'1 → 0']],c.dir)}${rangeControl('n','去噪步数 / Expert 调用',1,16,1,c.n)}`;case 'async':return `<p>30 Hz 控制，单 worker 异步推理。新 chunk 按其时间戳替换队列；提前发起请求可避免断供，但过长的动作年龄或过频繁推理也会失败。当前链路：${s?'高延迟':'常规'}。</p>${rangeControl('chunk','Action chunk 长度',2,14,1,c.chunk)}${rangeControl('trigger','队列 ≤ 此深度时请求',0,10,1,c.trigger)}${rangeControl('steps','Euler 步数（影响延迟与质量门槛）',1,10,1,c.steps)}`}}
+function setLab(k,v){if(!lab)return;if(k.startsWith('g'))lab.c.g[+k.slice(1)]=v;else lab.c[k]=v;let el=$('value-'+k);if(el)el.textContent=v;invalidateLab()}
+function chooseLab(k,v){if(!lab)return;lab.c[k]=v;document.querySelectorAll('[data-key="'+k+'"]').forEach(b=>b.classList.toggle('selected',b.dataset.val===String(v)));invalidateLab()}
+function invalidateLab(){cancelAnimationFrame(labAnimation);lab.run=false;lab.result=null;lab.progress=1;drawLab();$('labmetrics').innerHTML='<span class="muted">配置已更改。启动任务查看真实结果。</span>';$('launchLab').disabled=false}
+function openSim(id,stage){if(activeBoss)return;cancelAnimationFrame(labAnimation);let meta=labMeta[id];let s=stage??Math.min(1,S.labProgress[id]||0);lab={id,s,c:initialConfig(id),run:false,result:null,progress:1};opened='sim-'+id;modal(`<div class="label">FIELD LAB // ${meta.en}</div><h2>${meta.icon} ${meta.name} ${S.sim[id]?'✦':''}</h2><div class="labheader"><span class="labpill">${stageNames[s]} · ${s+1}/2</span><span class="muted">${meta.reward}</span></div><p>${meta.desc}</p><div class="labgrid labstages"><button class="${s===0?'selected':''}" onclick="openSim('${id}',0)">01 · 侦察</button><button class="${s===1?'selected':''}" ${!(S.labProgress[id]>=1)?'disabled':''} onclick="openSim('${id}',1)">02 · 极限</button></div><canvas id="labcanvas" width="760" height="300" aria-label="算法实验可视化"></canvas><div class="labsettings">${controlsLab(id,lab.c,s)}</div><div class="controls"><button id="launchLab" class="primary" onclick="launchSim()">▶ 启动任务</button><button onclick="openSim('${id}',${s})">重置配置</button>${['euler','attention','lora','grad'].includes(id)?`<button onclick="openLab('${id}')">Python 深度校准 ↗</button>`:''}</div><div id="labmetrics" class="labmetrics">调整配置，然后启动。失败不扣资源，可反复试验。</div>`);drawLab()}
+function launchSim(){if(!lab||lab.run)return;const L=lab,r=evaluateLab(L.id,L.c,L.s);L.run=true;L.result=r;L.progress=0;$('launchLab').disabled=true;let begin=performance.now();function step(now){if(lab!==L||!$('labcanvas'))return;L.progress=clamp((now-begin)/1600,0,1);drawLab();if(L.progress<1){labAnimation=requestAnimationFrame(step);return}L.run=false;$('launchLab').disabled=false;let prev=S.labProgress[L.id]||0;if(r.ok){S.labProgress[L.id]=Math.max(prev,L.s+1);if(L.s===1&&!S.sim[L.id]){S.sim[L.id]=true;let gear=gearDefs.find(g=>g.lab===L.id);if(gear)S.bag[gear.res]+=3;else S.med++;log('核心回收：'+labMeta[L.id].name+' · 永久能力已激活')}else if(L.s===0&&prev===0)log('侦察任务完成：'+labMeta[L.id].name)}let next=r.ok&&L.s===0?`<button class="primary" onclick="openSim('${L.id}',1)">进入极限任务 →</button>`:'';$('labmetrics').innerHTML=`<div class="labverdict ${r.ok?'pass':'fail'}">${r.ok?'✦ 任务完成':'✕ 任务失败'} · ${r.message}</div><div class="labstatgrid">${r.metrics.map(([a,b,c])=>`<div><small>${a}</small><strong>${b}</strong><small>${c}</small></div>`).join('')}</div>${next}`;if(r.ok&&L.s===0)document.querySelectorAll('.labstages button')[1].disabled=false;save()}labAnimation=requestAnimationFrame(step)}
+function drawLab(){if(!lab||!$('labcanvas'))return;let c=$('labcanvas').getContext('2d'),w=760,h=300,L=lab,r=L.result||evaluateLab(L.id,L.c,L.s),p=L.progress;function box(x,y,a,b,fill,stroke){c.fillStyle=fill;c.fillRect(x,y,a,b);if(stroke){c.strokeStyle=stroke;c.strokeRect(x,y,a,b)}}function label(t,x,y,col='#d8e9e0',size=13,align='center'){c.fillStyle=col;c.font=`${size}px system-ui`;c.textAlign=align;c.fillText(t,x,y)}function circ(x,y,rad,fill,stroke){c.beginPath();c.arc(x,y,rad,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}}function line(a,b,col,sw=2){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=col;c.lineWidth=sw;c.stroke()}function path(pts,col,sw=2,dash=[]){if(!pts.length)return;c.beginPath();c.moveTo(...pts[0]);for(let a of pts.slice(1))c.lineTo(...a);c.strokeStyle=col;c.lineWidth=sw;c.setLineDash(dash);c.stroke();c.setLineDash([])}function grid(){box(0,0,w,h,'#0b191f');for(let x=20;x<w;x+=30)line([x,0],[x,h],'#21323a',.6);for(let y=20;y<h;y+=30)line([0,y],[w,y],'#21323a',.6)}grid();let mint='#90e8b4',gold='#ffce83',blue='#83cbff',red='#ff938b';
+if(L.id==='euler'){let map=a=>[380+a[0]*225,150-a[1]*95];for(let x=-1.5;x<=1.5;x+=.3)for(let y=-1.2;y<=1.2;y+=.4){let q=map([x,y]),v=vfield(x,y,.5,L.s);line(q,[q[0]+v[0]*13,q[1]-v[1]*13],'#34565f',1)}let ref=r.reference.filter((_,i)=>i%32===0).map(map);path(ref,blue,2,[5,5]);let end=map(r.target);circ(...end,12,'#244736',mint);circ(...end,4,mint);let pts=r.path.slice(0,Math.max(1,Math.floor((r.path.length-1)*p)+1)).map(map);path(pts,gold,3);pts.forEach(q=>circ(...q,3,gold));let ship=pts.at(-1);circ(...ship,8,'#ecb765','#fff3c8');label('飞船',ship[0],ship[1]-13,gold);label('信标',end[0],end[1]+23,mint);label('蓝虚线：高精度参考  ·  金线：你的 Euler 路径',380,285)}
+else if(L.id==='attention'){let head=[160,600];head.forEach((x,i)=>{circ(x,56,28,'#243f4c',i?blue:gold);label('H'+(i+1),x,61,i?blue:gold,17)});for(let i=0;i<5;i++){let x=95+i*142,y=181;let a=r.w1[i],b=r.w2[i];line([head[0],84],[x,y-18],`rgba(255,206,131,${.08+a*.9})`,1+a*12*p);line([head[1],84],[x,y-18],`rgba(131,203,255,${.08+b*.9})`,1+b*12*p);circ(x,y,20,i===0?'#31564a':'#49343e',i===0?mint:red);label(i===0?'◆':'◇',x,y+5,i===0?mint:red,19);label(i===0?'目标':`诱饵 ${i}`,x,y+34);label(`K [${r.keys[i].join(', ')}]`,x,y+51,'#9eb5bb',11);box(x-50,y+64,100,8,'#28363c');box(x-50,y+64,100*r.fused[i]*p,8,i===0?mint:red);label(fmt(r.fused[i]*p),x,y+88,i===0?mint:red,12)}}
+else if(L.id==='lora'){function matrix(M,x,y,name){label(name,x+92,y-14);M.forEach((row,i)=>row.forEach((v,j)=>{let color=v>=0?`rgba(125,224,179,${.12+Math.min(1,Math.abs(v)/2)*.75})`:`rgba(245,130,128,${.12+Math.min(1,Math.abs(v)/2)*.75})`;box(x+j*46,y+i*46,43,43,color,'#35505b');label(fmt(v,1),x+j*46+21,y+i*46+27,'#e4f1e9',12)}))}matrix(r.T,65,55,'目标 ΔW');matrix(r.M.map(row=>row.map(v=>v*p)),310,55,'你的低秩 ΔW');label('剩余参数',625,65);label(`${16-r.params} / 16`,625,105,r.params>16?red:mint,27);for(let i=0;i<4;i++){box(550,130+i*32,150,18,'#263840');box(550,130+i*32,Math.abs(L.c.g[i])/3*150*p,18,gold);label(`模式 ${i+1}`,543,143+i*32,'#b8cbd0',11,'right')}label('真实矩阵重建误差 · 颜色表示权重符号',380,275)}
+else if(L.id==='grad'){let xs=[125,380,635],names=['上游 Up','中间 Mid','下游 Down'];for(let i=0;i<2;i++){line([xs[i]+65,100],[xs[i+1]-65,100],blue,3);label('→',(xs[i]+xs[i+1])/2,94,blue,20);let cut=r.cut;line([xs[i+1]-65,180],[xs[i]+65,180],cut?red:mint,cut?2:4*p);label(cut?'✕ 断图':'← 梯度',(xs[i]+xs[i+1])/2,173,cut?red:mint,13)}xs.forEach((x,i)=>{box(x-65,65,130,135,'#1c303a','#47616b');label(names[i],x,90);label(`权重 ${[1.2,1.5,.8][i]}`,x,118,'#9db3bd');label(i===1&&L.c.mode==='freeze'?'FROZEN':'PARAM',x,140,i===1&&L.c.mode==='freeze'?gold:'#9db3bd',11);label('∂L/∂w',x,164);label(fmt(r.grads[i]*p),x,188,r.grads[i]?mint:red,19)});label(`Loss = ${fmt(r.loss)}  ·  正向不变，反向路径变化`,380,255)}
+else if(L.id==='flow'){let map=a=>[65+a[0]*630,20+a[1]*250];let center=map([.5,.5]);c.beginPath();c.ellipse(...center,.17*630,.17*250,0,0,Math.PI*2);c.fillStyle='#753a40';c.fill();c.strokeStyle=red;c.stroke();label('障碍',...center,'#ffc4b6');path(r.target.map(map),mint,2,[5,5]);let idx=Math.min(r.frames.length-1,Math.floor(p*(r.frames.length-1))),pts=r.frames[idx].map(map);path(pts,gold,3);pts.forEach((a,i)=>{circ(...a,5,gold);label(i,a[0],a[1]-9,gold,10)});label(`动作生成进度 ${idx}/${r.frames.length-1}`,380,285)}
+else if(L.id==='async'){let hist=r.hist.slice(0,Math.max(1,Math.floor(r.hist.length*p))),map=(i,q)=>[45+i/179*680,155-q/14*115];for(let i=0;i<=14;i+=2){let y=map(0,i)[1];line([45,y],[725,y],'#30424a',.6);label(i,30,y+4,'#93aab3',10)}for(let z of hist){let a=map(z.i,0);if(z.empty)box(a[0],40,4,115,'#993d47a0');else if(z.pending)box(a[0],40,3,115,'#2a54634d')}path(hist.map(z=>map(z.i,z.q)),mint,2);let end=hist.at(-1),xp=45+clamp(end.x/6.5,0,1)*680,xt=45+clamp(end.target/6.5,0,1)*680;line([45,220],[725,220],'#49616b',4);circ(xt,220,8,null,blue);box(xp-8,211,16,18,gold);label('队列深度 · 红色 = 断供 · 蓝底 = 正在推理',380,20);label(`机器人 ${fmt(end.x)}m / 目标 ${fmt(end.target)}m · ${r.latency}ms 推理`,380,267);label('控制时间 0–6s',380,177,'#9eb5bb',12)}}
+const robotFacility = {x:1030,y:932,name:'机器人建造竞技场',kind:'robot'};
+const baseNear = near;
+near = function() {
+  let closest = baseNear();
+  for (const station of extraStations) {
+    const d = dist(p,station);
+    if (d<closest.d) closest = {...station,d,kind:'sim'};
+  }
+  const d = dist(p,robotFacility);
+  return d<closest.d ? {...robotFacility,d} : closest;
+};
+const baseDraw = draw;
+draw = function() {
+  baseDraw();
+  ctx.save();
+  ctx.translate(-cam.x,-cam.y);
+  for (const station of extraStations) {
+    const {x,y,id,name} = station;
+    circle(x,y,40,'#193641','#81c9e0',2);
+    circle(x,y,29,'#254c53','#8cced0');
+    text(S.sim[id]?'✦':labMeta[id].icon,x,y+9,'#b4f1f1',25);
+    text(name,x,y+58,'#e0f5ec',15);
+  }
+  const {x,y,name} = robotFacility;
+  circle(x,y,43,'#1f352e','#a6efaa',2);
+  circle(x,y,33,'#263f34','#679b76');
+  rect(x-14,y-11,28,22,'#a6efaa');
+  rect(x-8,y-3,4,4,'#1f352e');
+  rect(x+4,y-3,4,4,'#1f352e');
+  text(name,x,y+62,'#e0f5ec',15);
+  ctx.restore();
+  const mx = cv.width-158-12, my = cv.height-112-12;
+  for (const station of extraStations) circle(mx+station.x/W*158,my+station.y/H*112,3,'#8bd8e5');
+  circle(mx+x/W*158,my+y/H*112,3,'#a6efaa');
+};
+const originalClose=closeModal;closeModal=function(){cancelAnimationFrame(labAnimation);lab=null;originalClose()};
+function fieldAtlas(){if(activeBoss)return;modal(`<div class="label">FRONTIER ATLAS</div><h2>研究航图 · ${simCount()}/6 核心</h2><p>研究站位置标在地图上。点击导航，自动朝研究站移动；途中仍可能遭遇巡逻机。靠近后按 E 进入实验场。</p>${Object.entries(labMeta).map(([id,m])=>`<div class="recipe"><div><b>${m.icon} ${m.name} ${S.sim[id]?'✦':''}</b><small>${m.desc} · ${S.labProgress[id]||0}/2</small></div><button onclick="navigateLab('${id}')">导航 ↗</button></div>`).join('')}`)}
+function navigateLab(id){const z=[...zones,...extraStations].find(z=>z.id===id);closeModal();target={x:z.x,y:z.y};toast('导航：'+z.name)}
+
+const BOT_HZ = 30;
+const BOT_FIELD = {width:32, height:22, radius:.43};
+const BOT_ROUNDS = 3;
+const botParts = {
+  backbone:{label:'Backbone', parts:{
+    conv:{name:'轻量卷积', detail:'低算力 · 局部绕障', work:2, noise:1, horizon:.55, forecast:0, angles:[0,.55,-.55,1,-1,1.55,-1.55]},
+    vit:{name:'视觉 Transformer', detail:'中等算力 · 远距规划', work:6, noise:.66, horizon:.86, forecast:.6, angles:[0,.4,-.4,.8,-.8,1.25,-1.25,1.8,-1.8,2.35,-2.35]},
+    fusion:{name:'时序融合 Transformer', detail:'高算力 · 预测移动目标', work:11, noise:.36, horizon:1.08, forecast:1, angles:[0,.3,-.3,.6,-.6,.9,-.9,1.2,-1.2,1.6,-1.6,2.1,-2.1,2.6,-2.6]}
+  }},
+  expert:{label:'Action Expert', parts:{
+    direct:{name:'直接回归', detail:'1 次求值 · 5 帧动作块', work:1, steps:1, chunk:5},
+    flow4:{name:'Flow · 4 步', detail:'4 次求值 · 8 帧动作块', work:4, steps:4, chunk:8},
+    flow8:{name:'Flow · 8 步', detail:'8 次求值 · 11 帧动作块', work:8, steps:8, chunk:11}
+  }},
+  sensor:{label:'传感器', parts:{
+    rgb:{name:'单目 RGB', detail:'5 m 障碍探测 · 10 Hz', work:1, range:5, period:3, noise:.79},
+    depth:{name:'RGB-D', detail:'8 m 障碍探测 · 15 Hz', work:2, range:8, period:2, noise:.40},
+    lidar:{name:'视觉 + LiDAR', detail:'11 m 障碍探测 · 30 Hz', work:4, range:11, period:1, noise:.16}
+  }},
+  hardware:{label:'推理硬件', parts:{
+    cpu:{name:'嵌入式 CPU', detail:'105 CU/s · 请求开销低', throughput:105, overhead:.013, fixedCost:0},
+    npu:{name:'边缘 NPU', detail:'215 CU/s · 每次调度 +2 CU', throughput:215, overhead:.024, fixedCost:2},
+    gpu:{name:'桌面 GPU', detail:'405 CU/s · 每次调度 +5 CU', throughput:405, overhead:.034, fixedCost:5}
+  }},
+  controller:{label:'控制器', parts:{
+    sync:{name:'同步速度环', detail:'动作块用尽再推理 · 请求成本低', work:0, gain:6, speed:6.7, prefetch:false, compensate:false},
+    async:{name:'异步预取', detail:'执行期间提前请求 · 较少断供', work:1, gain:8, speed:6.7, prefetch:true, compensate:false},
+    predict:{name:'预测控制', detail:'异步预取 · 补偿推理期间的位移', work:3, gain:10, speed:7.2, prefetch:true, compensate:true}
+  }}
+};
+const stockBot = {backbone:'conv', expert:'direct', sensor:'rgb', hardware:'cpu', controller:'async'};
+const botCourses = {
+  yard:{
+    name:'边境试车场', desc:'信标宽松，适合测试轻量链路的吞吐和续航。', seconds:17, budget:440,
+    rivalName:'巡航者', rival:{...stockBot, controller:'sync'}, start:[3,11],
+    gates:[[10,5,1.5,3.7],[23,5,1.4,3.7],[27,16,1.4,3.7],[5,17,1.5,3.7]],
+    obstacles:[[13,11,2.1],[20,12,2.4],[25,9,1.7],[10,16,1.5]]
+  },
+  depot:{
+    name:'窄门仓库', desc:'穿过窄通道，低速对准五枚信标。', seconds:15.5, budget:590,
+    rivalName:'测绘者', rival:{...stockBot, expert:'flow4', sensor:'depth', hardware:'npu'}, start:[3,18],
+    gates:[[7.8,5.2,.88,2.15],[18,5.4,.83,2.15],[27,10.6,.87,2.15],[24,17,.76,2],[7,17.4,.88,2.15]],
+    obstacles:[[5,11,1.8],[12.2,6.6,1.78],[14,12,2.3],[22,8,2.05],[26,14,1.55],[15,16.7,1.85]]
+  },
+  relay:{
+    name:'移动中继站', desc:'预判移动障碍，在信标离开锁定范围前跟上它。', seconds:13.5, budget:660,
+    rivalName:'追迹者', rival:{backbone:'vit', expert:'flow4', sensor:'depth', hardware:'npu', controller:'predict'}, start:[3,11],
+    gates:[[8,6,.82,2.5,0,1.7,1.35],[19,5,.78,2.4,2.1,0,1.1],[27,14,.86,2.3,1.1,1.45,1.05],[7,17,.84,2.2,1.4,1.15,.94]],
+    obstacles:[[12,9,1.8,2,3.5,1.15],[20,13,2.1,2.5,2.1,1.5],[25,7,1.5,2.4,1.3,1.05],[13,16,1.8,1.5,1.8,1.3]]
+  }
+};
+function botBlueprint(value) {
+  return Object.fromEntries(Object.entries(botParts).map(([slot,{parts}]) => [
+    slot, Object.hasOwn(parts,value?.[slot]) ? value[slot] : stockBot[slot]
+  ]));
+}
+const savedBots = S.robotArena;
+S.robotArena = {
+  course:Object.hasOwn(botCourses,savedBots?.course) ? savedBots.course : 'yard',
+  blueprint:botBlueprint(savedBots?.blueprint),
+  records:{...savedBots?.records}
+};
+const botSave = S.robotArena;
+function botHardware(blueprint) {
+  const build = Object.fromEntries(Object.entries(blueprint).map(([slot,id]) => [slot,botParts[slot].parts[id]]));
+  const {backbone, expert, sensor, hardware, controller} = build;
+  const work = backbone.work + expert.work + sensor.work + controller.work;
+  const latency = hardware.overhead + work / hardware.throughput;
+  return {...build, latency, delay:Math.ceil(latency * BOT_HZ), cost:work + hardware.fixedCost};
+}
+function botLocation(spec,index,round,t) {
+  const [x,y,r,ax=0,ay=0,rate=0] = spec;
+  const phase = index * 1.73 + round * 1.92;
+  return {
+    x:x + Math.sin(phase) * .18 * round + ax * Math.sin(t * rate + phase),
+    y:y + Math.cos(phase) * .18 * round + ay * Math.cos(t * rate + phase),
+    vx:ax * rate * Math.cos(t * rate + phase), vy:-ay * rate * Math.sin(t * rate + phase), r
+  };
+}
+function botScene(course,round,t) {
+  return {
+    gates:course.gates.map(([x,y,r,speed,ax,ay,rate],i) => ({
+      ...botLocation([x,y,r,ax,ay,rate],i,round,t), speed
+    })),
+    obstacles:course.obstacles.map((o,i) => botLocation(o,i,round,t))
+  };
+}
+function botState(blueprint,course) {
+  return {
+    build:botHardware(blueprint), x:course.start[0], y:course.start[1], vx:0, vy:0, heading:0,
+    hull:100, gate:0, hold:0, quality:0, errors:0, finish:null, contact:-BOT_HZ,
+    hits:0, idle:0, frames:0, age:0, spend:0, samples:0, observation:null, pending:null,
+    actions:[], actionStart:0, birth:0, trail:[course.start]
+  };
+}
+function botSense(bot,scene,tick,round) {
+  const {sensor,backbone} = bot.build;
+  const noise = sensor.noise * backbone.noise;
+  function measure(body,phase,magnitude) {
+    return {
+      ...body,
+      x:body.x + magnitude * Math.sin(tick * .29 + phase + round * 1.3),
+      y:body.y + magnitude * Math.cos(tick * .23 + phase * 1.6 + round),
+      vx:body.vx * backbone.forecast, vy:body.vy * backbone.forecast
+    };
+  }
+  return {
+    tick, gate:bot.gate,
+    goal:measure(scene.gates[bot.gate],bot.gate,noise),
+    obstacles:scene.obstacles.filter(o => Math.hypot(o.x-bot.x,o.y-bot.y)-o.r <= sensor.range)
+      .map((o,i) => measure(o,i+4,noise*.55))
+  };
+}
+function botVelocity(bot,x,y,vx,vy,observation,lead) {
+  const {backbone,controller} = bot.build;
+  const {goal,obstacles} = observation;
+  const dx = goal.x + goal.vx*lead - x;
+  const dy = goal.y + goal.vy*lead - y;
+  const d = Math.hypot(dx,dy);
+  const desiredX = dx*3+goal.vx;
+  const desiredY = dy*3+goal.vy;
+  const angle = Math.atan2(desiredY,desiredX);
+  const speed = Math.min(controller.speed,Math.hypot(desiredX,desiredY));
+  const directX = Math.cos(angle)*speed;
+  const directY = Math.sin(angle)*speed;
+  let best = null;
+  let bestLoss = Infinity;
+  for (const offset of backbone.angles) {
+    const cx = Math.cos(angle+offset)*speed;
+    const cy = Math.sin(angle+offset)*speed;
+    let loss = Math.hypot(cx-directX,cy-directY)*.48 + Math.hypot(cx-vx,cy-vy)*.09;
+    const endX = x + cx * .42;
+    const endY = y + cy * .42;
+    const wall = Math.min(endX,endY,BOT_FIELD.width-endX,BOT_FIELD.height-endY);
+    loss += Math.max(0,1.1-wall)*5;
+    for (const o of obstacles) {
+      const ox = o.x + o.vx*lead - x;
+      const oy = o.y + o.vy*lead - y;
+      const rx = cx-o.vx, ry = cy-o.vy;
+      const horizon = Math.min(backbone.horizon,.24+d/Math.max(speed,1));
+      const approach = clamp((ox*rx+oy*ry)/(rx*rx+ry*ry || 1),0,horizon);
+      const clearance = Math.hypot(ox-rx*approach,oy-ry*approach)-o.r-BOT_FIELD.radius;
+      loss += Math.max(0,.69-clearance)*8 + (clearance<0 ? 4 : 0);
+      // Favor moving away once a collision has already placed the robot on the boundary.
+      if (clearance<.15) loss += Math.max(0,(ox*rx+oy*ry)/Math.max(1,Math.hypot(ox,oy)))*.45;
+    }
+    if (loss<bestLoss) {
+      best = [cx,cy];
+      bestLoss = loss;
+    }
+  }
+  return best;
+}
+function botPlan(bot,tick) {
+  const {expert,controller,delay,cost} = bot.build;
+  const observation = bot.observation;
+  const lead = controller.compensate ? delay/BOT_HZ : 0;
+  let {x,y,vx,vy} = bot;
+  x += vx*lead;
+  y += vy*lead;
+  const actions = [];
+  for (let k=0; k<expert.chunk; k++) {
+    const age = (tick-observation.tick+k)/BOT_HZ + lead;
+    const desired = botVelocity(bot,x,y,vx,vy,observation,age);
+    let action = desired;
+    if (expert.steps>1) {
+      // Euler integration of a toy velocity field from the current motion to the desired action.
+      let ax = vx, ay = vy;
+      const h = 1/expert.steps;
+      for (let i=0; i<expert.steps; i++) {
+        const rate = 2.85*(.6+(i+.5)*h);
+        ax += h * rate * (desired[0]-ax);
+        ay += h * rate * (desired[1]-ay);
+      }
+      action = [ax,ay];
+    }
+    actions.push(action);
+    vx += (action[0]-vx)*controller.gain/BOT_HZ;
+    vy += (action[1]-vy)*controller.gain/BOT_HZ;
+    x += vx/BOT_HZ;
+    y += vy/BOT_HZ;
+  }
+  bot.spend += cost;
+  bot.pending = {at:tick+delay, born:observation.tick, gate:bot.gate, actions};
+}
+function botCollide(bot,x,y,r,vx,vy,tick) {
+  const dx = bot.x-x, dy = bot.y-y;
+  const distance = Math.hypot(dx,dy);
+  if (distance >= r) return;
+  const nx = distance ? dx/distance : 1;
+  const ny = distance ? dy/distance : 0;
+  bot.x = x+nx*r;
+  bot.y = y+ny*r;
+  const impact = (bot.vx-vx)*nx+(bot.vy-vy)*ny;
+  if (impact>=0) return;
+  bot.vx -= 1.14*impact*nx;
+  bot.vy -= 1.14*impact*ny;
+  if (tick-bot.contact >= BOT_HZ*.24) {
+    bot.contact = tick;
+    bot.hull = Math.max(0,bot.hull-4-Math.abs(impact)*3);
+    bot.hits++;
+  }
+}
+function botStep(bot,scene,tick,round) {
+  if (bot.finish!==null || bot.hull<=0) return;
+  const {sensor,controller,delay} = bot.build;
+  if (tick%sensor.period===0) bot.observation = botSense(bot,scene,tick,round);
+  if (bot.pending && tick>=bot.pending.at) {
+    if (bot.pending.gate===bot.gate) {
+      bot.actions = bot.pending.actions;
+      bot.actionStart = tick;
+      bot.birth = bot.pending.born;
+    }
+    bot.pending = null;
+  }
+  const index = tick-bot.actionStart;
+  const action = bot.actions[index];
+  const remaining = Math.max(0,bot.actions.length-index);
+  const threshold = controller.prefetch ? delay : 0;
+  if (!bot.pending && bot.observation?.gate===bot.gate && remaining<=threshold) botPlan(bot,tick);
+  if (action) {
+    bot.age += (tick-bot.birth)*1000/BOT_HZ;
+    bot.samples++;
+  } else {
+    bot.idle++;
+  }
+  bot.frames++;
+  bot.vx += ((action?.[0] ?? 0)-bot.vx)*controller.gain/BOT_HZ;
+  bot.vy += ((action?.[1] ?? 0)-bot.vy)*controller.gain/BOT_HZ;
+  bot.x += bot.vx/BOT_HZ;
+  bot.y += bot.vy/BOT_HZ;
+  for (const o of scene.obstacles) botCollide(bot,o.x,o.y,o.r+BOT_FIELD.radius,o.vx,o.vy,tick);
+  const r = BOT_FIELD.radius;
+  const x = clamp(bot.x,r,BOT_FIELD.width-r), y = clamp(bot.y,r,BOT_FIELD.height-r);
+  if (x!==bot.x) bot.vx *= -.22;
+  if (y!==bot.y) bot.vy *= -.22;
+  bot.x = x;
+  bot.y = y;
+  if (Math.hypot(bot.vx,bot.vy)>.1) bot.heading = Math.atan2(bot.vy,bot.vx);
+  if (tick%5===0) {
+    bot.trail.push([x,y]);
+    if (bot.trail.length>38) bot.trail.shift();
+  }
+  if (bot.hull<=0) return;
+  const goal = scene.gates[bot.gate];
+  const error = Math.hypot(goal.x-x,goal.y-y);
+  const speed = Math.hypot(bot.vx-goal.vx,bot.vy-goal.vy);
+  bot.hold = error<=goal.r && speed<=goal.speed ? bot.hold+1 : 0;
+  if (bot.hold<4) return;
+  bot.errors += error*error;
+  bot.quality += 1-(error/goal.r)**2;
+  bot.gate++;
+  bot.hold = 0;
+  bot.actions = [];
+  if (bot.gate===scene.gates.length) bot.finish = tick/BOT_HZ;
+}
+function botStats(runs,course) {
+  const gates = runs.reduce((sum,bot) => sum+bot.gate,0);
+  const slots = course.gates.length*runs.length;
+  const wins = runs.filter(bot => bot.finish!==null).length;
+  const success = wins/runs.length;
+  const precision = runs.reduce((sum,bot) => sum+bot.quality,0)/slots;
+  const rms = gates ? Math.sqrt(runs.reduce((sum,bot) => sum+bot.errors,0)/gates) : null;
+  const samples = runs.reduce((sum,bot) => sum+bot.samples,0);
+  const latency = samples ? runs.reduce((sum,bot) => sum+bot.age,0)/samples : null;
+  const cost = runs.reduce((sum,bot) => sum+bot.spend,0)/runs.length;
+  const freshness = latency===null ? 0 : clamp(1-latency/420,0,1);
+  const economy = gates/slots * course.budget/(course.budget+cost);
+  const frames = runs.reduce((sum,bot) => sum+bot.frames,0);
+  const idle = frames ? runs.reduce((sum,bot) => sum+bot.idle,0)/frames : 0;
+  const hits = runs.reduce((sum,bot) => sum+bot.hits,0);
+  const score = 60*success + 20*precision + 12*freshness + 8*economy;
+  return {wins,rms,latency,cost,score,idle,hits};
+}
+
+const botColors = ['#a6efaa','#ffc57b'];
+let botMatch = null;
+let botAnimation = 0;
+function botPartControls() {
+  return Object.entries(botParts).map(([slot,{label,parts}]) => `
+    <label class="bot-part">
+      <span>${label}</span>
+      <select data-bot-slot="${slot}" aria-describedby="bot-detail-${slot}">
+        ${Object.entries(parts).map(([id,part]) => `<option value="${id}">${part.name}</option>`).join('')}
+      </select>
+      <small id="bot-detail-${slot}"></small>
+    </label>`).join('');
+}
+function openBotArena() {
+  if (activeBoss) {
+    toast('守卫战进行中');
+    return;
+  }
+  modal(`<section class="bot-arena" aria-labelledby="bot-title">
+    <h2 id="bot-title" tabindex="-1">机器人建造竞技场</h2>
+    <p class="bot-intro">组装机器人，在三轮对抗赛中按顺序锁定信标。进入光圈后，保持低速直到锁定完成。</p>
+    <nav class="bot-courses" aria-label="选择赛场">
+      ${Object.entries(botCourses).map(([id,course]) => `<button type="button" data-bot-course="${id}" aria-pressed="false">${course.name}</button>`).join('')}
+    </nav>
+    <div class="bot-workspace">
+      <section class="bot-bench" aria-labelledby="bot-bench-title">
+        <h3 id="bot-bench-title">装配台</h3>
+        <div class="bot-parts">${botPartControls()}</div>
+        <p id="bot-estimate" class="bot-estimate"></p>
+        <button type="button" id="bot-stock">恢复初始配置</button>
+      </section>
+      <section class="bot-play" aria-label="赛况">
+        <p id="bot-brief" class="bot-brief"></p>
+        <div class="bot-lanes">
+          ${['自建设计','场地对手'].map((name,i) => `<div class="bot-lane" style="--lane:${botColors[i]}">
+            <div class="bot-lane-title"><strong id="bot-name-${i}">${name}</strong><span id="bot-hull-${i}"></span></div>
+            <canvas id="bot-view-${i}" width="640" height="440" aria-label="${name}的信标路线"></canvas>
+            <div class="bot-lane-readout" id="bot-readout-${i}"></div>
+          </div>`).join('')}
+        </div>
+        <div class="bot-match-controls">
+          <button type="button" class="primary" id="bot-start">开始对抗</button>
+          <button type="button" id="bot-pause" hidden>暂停</button>
+          <button type="button" id="bot-stop" hidden>结束本场</button>
+          <label class="bot-speed">播放速度 <select id="bot-speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+          <strong id="bot-clock"></strong>
+        </div>
+        <div id="bot-result" aria-live="polite"></div>
+        <div id="bot-record" class="bot-record" hidden>
+          <span id="bot-record-score"></span><button type="button" id="bot-load">载入纪录配置</button>
+        </div>
+      </section>
+    </div>
+    <details class="bot-rules">
+      <summary>计分方式</summary>
+      <ul>
+        <li>成功率 · 60 分。三轮中完成全部信标的轮次占比。</li>
+        <li>锁定精度 · 20 分。按锁定时距信标中心的相对误差计分。漏掉的信标计 0 分。</li>
+        <li>感知至执行延迟 · 12 分。按已执行动作使用的平均传感器帧龄计分，420 ms 时降至 0 分。</li>
+        <li>计算成本 · 8 分。按信标完成比例与每轮平均消耗的计算量计分。计算量越低，得分越高。</li>
+      </ul>
+      <p>两台机器人各在一份相同的赛道上运行。边界、障碍、惯性和控制队列由浏览器模拟。部件参数及计算单位（CU）为游戏设定。</p>
+    </details>
+  </section>`);
+  $('sheet').classList.add('bot-sheet');
+  document.querySelectorAll('[data-bot-slot]').forEach(select => {
+    select.onchange = () => {
+      botSave.blueprint[select.dataset.botSlot] = select.value;
+      save();
+      prepareBotMatch();
+    };
+  });
+  document.querySelectorAll('[data-bot-course]').forEach(button => {
+    button.onclick = () => {
+      botSave.course = button.dataset.botCourse;
+      save();
+      prepareBotMatch();
+    };
+  });
+  $('bot-stock').onclick = () => loadBotBlueprint(stockBot);
+  $('bot-load').onclick = () => loadBotBlueprint(botSave.records[botSave.course]?.blueprint);
+  $('bot-start').onclick = startBotMatch;
+  $('bot-pause').onclick = () => {
+    botMatch.paused = !botMatch.paused;
+    $('bot-pause').textContent = botMatch.paused ? '继续' : '暂停';
+    paintBotMatch();
+  };
+  $('bot-stop').onclick = () => {
+    prepareBotMatch();
+    $('bot-start').focus();
+  };
+  $('bot-speed').onchange = e => { botMatch.speed = Number(e.target.value); };
+  prepareBotMatch();
+  $('bot-title').focus();
+}
+function stopBotArena() {
+  cancelAnimationFrame(botAnimation);
+  botMatch = null;
+  $('sheet').classList.remove('bot-sheet');
+}
+function loadBotBlueprint(blueprint) {
+  botSave.blueprint = botBlueprint(blueprint);
+  save();
+  prepareBotMatch();
+}
+function prepareBotMatch() {
+  cancelAnimationFrame(botAnimation);
+  const course = botCourses[botSave.course];
+  botMatch = {course, build:{...botSave.blueprint}, round:0, phase:'ready', history:[], speed:Number($('bot-speed').value), paused:false};
+  resetBotRound(botMatch);
+  for (const select of document.querySelectorAll('[data-bot-slot]')) {
+    const slot = select.dataset.botSlot;
+    select.value = botSave.blueprint[slot];
+    $('bot-detail-'+slot).textContent = botParts[slot].parts[select.value].detail;
+  }
+  for (const button of document.querySelectorAll('[data-bot-course]')) {
+    button.setAttribute('aria-pressed',String(button.dataset.botCourse===botSave.course));
+  }
+  const build = botMatch.bots[0].build;
+  $('bot-estimate').textContent = `预计单次推理 ${Math.round(build.latency*1000)} ms · ${build.cost} CU`;
+  $('bot-brief').textContent = `${course.desc} 每轮 ${course.seconds} 秒 · ${course.gates.length} 枚信标`;
+  const rival = $('bot-name-1');
+  rival.textContent = course.rivalName;
+  rival.title = Object.entries(course.rival).map(([slot,id]) => botParts[slot].parts[id].name).join(' / ');
+  $('bot-start').textContent = '开始对抗';
+  $('bot-result').replaceChildren();
+  showBotRecord();
+  botButtons(false);
+  paintBotMatch();
+}
+function showBotRecord() {
+  const record = botSave.records[botSave.course];
+  $('bot-record').hidden = !Number.isFinite(record?.score);
+  $('bot-record-score').textContent = Number.isFinite(record?.score) ? `个人纪录 ${fmt(record.score)} 分` : '';
+}
+function resetBotRound(match) {
+  match.tick = 0;
+  match.wait = 0;
+  match.scene = botScene(match.course,match.round,0);
+  match.bots = [botState(match.build,match.course),botState(match.course.rival,match.course)];
+}
+function botButtons(live) {
+  for (const control of document.querySelectorAll('[data-bot-slot],[data-bot-course],#bot-stock,#bot-load')) control.disabled = live;
+  $('bot-start').hidden = live;
+  $('bot-pause').hidden = $('bot-stop').hidden = !live;
+  $('bot-pause').textContent = '暂停';
+}
+function startBotMatch() {
+  if (botMatch.phase==='live' || botMatch.phase==='between') return;
+  prepareBotMatch();
+  const match = botMatch;
+  match.phase = 'live';
+  botButtons(true);
+  $('bot-pause').focus();
+  let last, accumulator = 0;
+  function frameBot(now) {
+    if (botMatch!==match) return;
+    const elapsed = Math.min(.10,(now-(last ?? now))/1000);
+    last = now;
+    if (!match.paused) {
+      accumulator += elapsed*match.speed;
+      while (accumulator>=1/BOT_HZ && match.phase!=='done') {
+        accumulator -= 1/BOT_HZ;
+        advanceBotMatch(match);
+      }
+      paintBotMatch();
+    }
+    if (match.phase!=='done') botAnimation = requestAnimationFrame(frameBot);
+  }
+  botAnimation = requestAnimationFrame(frameBot);
+}
+function advanceBotMatch(match) {
+  if (match.phase==='between') {
+    match.wait++;
+    if (match.wait>=BOT_HZ) {
+      match.round++;
+      resetBotRound(match);
+      match.phase = 'live';
+    }
+    return;
+  }
+  match.tick++;
+  match.scene = botScene(match.course,match.round,match.tick/BOT_HZ);
+  for (const bot of match.bots) botStep(bot,match.scene,match.tick,match.round);
+  if (match.tick<match.course.seconds*BOT_HZ && match.bots.some(bot => bot.hull>0 && bot.finish===null)) return;
+  match.history.push(match.bots);
+  match.phase = match.history.length===BOT_ROUNDS ? 'done' : 'between';
+  if (match.phase==='done') finishBotMatch(match);
+}
+function botResultRow(title,left,right,unit='',precision=0) {
+  const value = n => n===null ? '—' : fmt(n,precision)+unit;
+  return `<tr><th scope="row">${title}</th><td>${value(left)}</td><td>${value(right)}</td></tr>`;
+}
+function finishBotMatch(match) {
+  const [player,rival] = [0,1].map(i => botStats(match.history.map(round => round[i]),match.course));
+  const scoreDifference = Math.round(player.score*100)-Math.round(rival.score*100);
+  const verdict = scoreDifference===0 ? '双方打平' : scoreDifference>0 ? '你的设计获胜' : `${match.course.rivalName}获胜`;
+  const previous = botSave.records[botSave.course]?.score;
+  const newRecord = !Number.isFinite(previous) || player.score>previous;
+  if (newRecord) {
+    botSave.records[botSave.course] = {score:player.score, blueprint:match.build};
+    save();
+  }
+  function roundResult(bot) {
+    if (bot.finish!==null) return `完成 · ${fmt(bot.finish,1)} s`;
+    const reason = bot.hull<=0 ? '机体失效' : '超时';
+    return `${reason} · ${bot.gate}/${match.course.gates.length}`;
+  }
+  $('bot-result').innerHTML = `
+    <h3 class="bot-verdict">${verdict}${newRecord ? ' · 刷新个人纪录' : ''}</h3>
+    <table class="bot-table">
+      <thead><tr><th>三轮结算</th><th>自建设计</th><th>${match.course.rivalName}</th></tr></thead>
+      <tbody>
+        ${botResultRow('总分',player.score,rival.score,'',2)}
+        <tr><th scope="row">成功率</th><td>${player.wins}/${BOT_ROUNDS}</td><td>${rival.wins}/${BOT_ROUNDS}</td></tr>
+        ${botResultRow('感知至执行延迟',player.latency,rival.latency,' ms')}
+        ${botResultRow('锁定 RMSE',player.rms,rival.rms,' m',2)}
+        ${botResultRow('每轮计算成本',player.cost,rival.cost,' CU')}
+        ${botResultRow('动作断供率',player.idle*100,rival.idle*100,'%',1)}
+        ${botResultRow('障碍碰撞',player.hits,rival.hits,' 次')}
+      </tbody>
+    </table>
+    <details class="bot-rounds">
+      <summary>逐轮成绩</summary>
+      <table class="bot-table">
+        <thead><tr><th>轮次</th><th>自建设计</th><th>${match.course.rivalName}</th></tr></thead>
+        <tbody>${match.history.map(([a,b],i) => `<tr><th scope="row">第 ${i+1} 轮</th><td>${roundResult(a)}</td><td>${roundResult(b)}</td></tr>`).join('')}</tbody>
+      </table>
+    </details>`;
+  showBotRecord();
+  botButtons(false);
+  $('bot-start').textContent = '再战一场';
+  $('bot-start').focus({preventScroll:true});
+}
+function paintBotMatch() {
+  const match = botMatch;
+  const {course,scene,tick,phase} = match;
+  const remaining = Math.max(0,course.seconds-tick/BOT_HZ);
+  const status = phase==='ready' ? '待启动' : phase==='done' ? '已结束' : match.paused ? '已暂停' : phase==='between' ? '本轮结束' : `${fmt(remaining,1)} s`;
+  $('bot-clock').textContent = `第 ${match.round+1}/${BOT_ROUNDS} 轮 · ${status}`;
+  match.bots.forEach((bot,i) => {
+    const hull = $('bot-hull-'+i);
+    hull.textContent = `机体 ${Math.ceil(bot.hull)}%`;
+    hull.classList.toggle('fail',bot.hull<40);
+    const motion = bot.finish!==null ? `完成 ${fmt(bot.finish,1)} s` : bot.hull<=0 ? '机体失效' : phase==='between'||phase==='done' ? '超时' : `${fmt(Math.hypot(bot.vx,bot.vy),1)} m/s`;
+    const age = bot.samples ? `${fmt(bot.age/bot.samples,0)} ms` : '—';
+    $('bot-readout-'+i).textContent = `信标 ${bot.gate}/${scene.gates.length} · ${motion} · ${age} · ${bot.spend} CU`;
+    drawBotLane($('bot-view-'+i),match,bot,botColors[i]);
+  });
+}
+function drawBotLane(canvas,match,bot,color) {
+  const c = canvas.getContext('2d');
+  const {gates,obstacles} = match.scene;
+  const {width,height} = BOT_FIELD;
+  c.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
+  c.lineWidth = .05;
+  c.fillStyle = '#0e1b1c';
+  c.fillRect(0,0,width,height);
+  c.strokeStyle = '#233534';
+  c.beginPath();
+  for (let x=1; x<width; x++) { c.moveTo(x,0); c.lineTo(x,height); }
+  for (let y=1; y<height; y++) { c.moveTo(0,y); c.lineTo(width,y); }
+  c.stroke();
+  function ring(x,y,r,fill,stroke) {
+    c.beginPath();
+    c.arc(x,y,r,0,Math.PI*2);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.stroke(); }
+  }
+  c.beginPath();
+  c.moveTo(...match.course.start);
+  for (const gate of gates) c.lineTo(gate.x,gate.y);
+  c.strokeStyle = '#78978c';
+  c.setLineDash([.22,.26]);
+  c.stroke();
+  c.setLineDash([]);
+  for (const o of obstacles) {
+    ring(o.x,o.y,o.r,'#422b2a','#b86e59');
+    ring(o.x,o.y,o.r*.73,null,'#74504a');
+  }
+  gates.forEach((gate,i) => {
+    const target = i===bot.gate;
+    c.lineWidth = target ? .14 : .07;
+    ring(gate.x,gate.y,gate.r,target ? color+'35' : '#172b26',i<=bot.gate ? color : '#708e83');
+    c.fillStyle = i<=bot.gate ? color : '#a7bdb4';
+    c.font = 'bold .64px system-ui';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(i<bot.gate ? '✓' : String(i+1),gate.x,gate.y);
+    if (target && bot.hold) {
+      c.beginPath();
+      c.arc(gate.x,gate.y,gate.r+.22,-Math.PI/2,-Math.PI/2+Math.PI*2*bot.hold/4);
+      c.strokeStyle = color;
+      c.stroke();
+    }
+  });
+  c.beginPath();
+  c.moveTo(...bot.trail[0]);
+  for (const [x,y] of bot.trail) c.lineTo(x,y);
+  c.lineTo(bot.x,bot.y);
+  c.strokeStyle = color+'74';
+  c.lineWidth = .16;
+  c.stroke();
+  c.save();
+  c.translate(bot.x,bot.y);
+  c.rotate(bot.heading);
+  const body = bot.hull<=0 ? '#f28b75' : color;
+  c.shadowColor = body;
+  c.shadowBlur = 9;
+  ring(0,0,BOT_FIELD.radius,body);
+  c.restore();
+  c.save();
+  c.translate(bot.x,bot.y);
+  c.rotate(bot.heading);
+  c.fillStyle = body;
+  c.beginPath();
+  c.moveTo(.78,0);
+  c.lineTo(.12,-.31);
+  c.lineTo(.12,.31);
+  c.closePath();
+  c.fill();
+  ring(0,0,.14,'#172820');
+  c.restore();
+}
+
+update();requestAnimationFrame(frame);
+update();requestAnimationFrame(frame);
+</script></body></html>
